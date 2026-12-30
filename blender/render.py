@@ -1,0 +1,139 @@
+"""Makes the exercise animations with Blender.  pip install bpy pillow
+python3 render.py OUT_DIR [test]      frames go from start pose (q=0) to end pose (q=1)."""
+import bpy, sys, os, math
+from mathutils import Vector as V
+OUT=sys.argv[1]; TEST=len(sys.argv)>2; N=24
+bpy.ops.wm.read_factory_settings(use_empty=True)
+S=bpy.context.scene
+S.render.engine='CYCLES'; S.cycles.device='CPU'; S.cycles.samples=10; S.cycles.use_denoising=True
+S.cycles.max_bounces=4; S.render.resolution_x=480; S.render.resolution_y=420; S.render.use_persistent_data=True
+S.view_settings.view_transform='Standard'; S.render.image_settings.file_format='PNG'
+def lin(h):
+    c=[int(h[i:i+2],16)/255 for i in(0,2,4)]; return[(x/12.92 if x<=.04045 else((x+.055)/1.055)**2.4) for x in c]+[1]
+def mat(n,h,r=.75):
+    m=bpy.data.materials.new(n); m.use_nodes=True; b=next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED')
+    b.inputs['Base Color'].default_value=lin(h); b.inputs['Roughness'].default_value=r; return m
+M={k:mat(k,*v) for k,v in dict(skin=('d59a72',.6),hair=('a7adab',.7),blouse=('c4506a',.85),pants=('2b7a66',.9),shoe=('5a3a26',.6),
+  active=('f5b921',.6),wood=('9a7048',.6),dark=('1c2422',.3),lip=('a8423f',.6),floor=('cfe3d9',.95),petal=('f7c21f',.6),white=('f4f1ea',.5)).items()}
+w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True
+bg=next(x for x in w.node_tree.nodes if x.type=='BACKGROUND'); bg.inputs[0].default_value=lin('eaf5f0'); bg.inputs[1].default_value=.78
+def lamp(loc,e,size,aim=(.25,0,.7)):
+    d=bpy.data.lights.new('l','AREA'); d.energy=e; d.size=size; o=bpy.data.objects.new('l',d); o.location=loc
+    o.rotation_euler=(V(aim)-V(loc)).to_track_quat('-Z','Y').to_euler(); S.collection.objects.link(o)
+lamp((1.6,-2.2,2.8),75,1.6); lamp((2.2,1.8,1.8),22,2)
+cam=bpy.data.cameras.new('c'); C=bpy.data.objects.new('c',cam); S.collection.objects.link(C); S.camera=C
+def look(eye,aim,lens):
+    C.location=eye; C.rotation_euler=(V(aim)-V(eye)).to_track_quat('-Z','Y').to_euler(); cam.lens=lens
+def box(c,s,m,bev=.012):
+    bpy.ops.mesh.primitive_cube_add(size=1,location=c); o=bpy.context.object; o.scale=s; bpy.ops.object.transform_apply(scale=True)
+    b=o.modifiers.new('b','BEVEL'); b.width=bev; b.segments=3; o.data.materials.append(M[m]); return o
+# room and chair
+bpy.ops.mesh.primitive_plane_add(size=30); bpy.context.object.data.materials.append(M['floor'])
+box((-.02,0,.42),(.46,.46,.045),'wood')
+for x in(-.22,.18):
+    for y in(-.2,.2): box((x,y,.2),(.045,.045,.4),'wood')
+for y in(-.2,.2): box((-.235,y,.68),(.04,.045,.56),'wood')
+for z in(.62,.76,.9): box((-.235,0,z),(.028,.4,.07),'wood')
+TABLE=[box((.88,0,.83),(.56,.95,.04),'wood'),box((1.1,-.42,.4),(.05,.05,.8),'wood'),box((1.1,.42,.4),(.05,.05,.8),'wood')]
+
+DYN=[]
+def ball(p,r,m,scale=(1,1,1),rot=0):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=16,radius=r,location=p,rotation=(0,rot,0)); o=bpy.context.object; o.scale=scale
+    bpy.ops.object.shade_smooth(); o.data.materials.append(M[m]); DYN.append(o); return o
+_ico=None
+def blob(segs,m,vox=.011,smooth=10):
+    """segs: (point1, radius1, point2, radius2). Merged into one soft shape."""
+    global _ico
+    if _ico is None:
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3,radius=1); o=bpy.context.object
+        _ico=([v.co.copy() for v in o.data.vertices],[tuple(p.vertices) for p in o.data.polygons]); bpy.data.objects.remove(o)
+    vs,fs=[],[]
+    for a,ra,b,rb in segs:
+        a,b=V(a),V(b); n=max(2,int((b-a).length/(min(ra,rb)*.3))+1)
+        for i in range(n):
+            t=i/(n-1); c=a.lerp(b,t); r=ra+(rb-ra)*t; k=len(vs); vs+=[c+v*r for v in _ico[0]]; fs+=[tuple(j+k for j in f) for f in _ico[1]]
+    me=bpy.data.meshes.new('b'); me.from_pydata(vs,[],fs); o=bpy.data.objects.new('b',me); S.collection.objects.link(o); me.materials.append(M[m])
+    r=o.modifiers.new('r','REMESH'); r.mode='VOXEL'; r.voxel_size=vox; r.use_smooth_shade=True
+    s=o.modifiers.new('s','SMOOTH'); s.iterations=smooth; s.factor=.5; DYN.append(o); return o
+def clear():
+    for o in DYN:
+        d=o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(d)
+    DYN.clear()
+def ik(a,b,l1,l2,pole):
+    a,b=V(a),V(b); d=b-a; L=min(d.length,(l1+l2)*.999); u=d.normalized(); b=a+u*L
+    x=(l1*l1-l2*l2+L*L)/(2*L); h=math.sqrt(max(0,l1*l1-x*x)); p=V(pole); p=(p-u*p.dot(u)).normalized(); return a+u*x+p*h,b
+sm=lambda t,a=0,b=1:(lambda z:z*z*(3-2*z))(min(1,max(0,(t-a)/(b-a))))
+D=math.radians
+TH,SH=.41,.41
+def pose(ex,q,side):
+    clear(); act=-1 if side=='R' else 1                       # right leg is on -Y, nearest the camera
+    hip=V((0,0,.535)); lean=D(1); br=0; hands='thigh'; legs={}
+    if ex==0: br=q; hands='belly'
+    if ex in(1,2,4): hands='seat'
+    if ex==5:
+        hip=V((.0+.36*sm(q,.12,.8),0,.535+.385*sm(q,.32,1))); lean=D(1+36*math.sin(math.pi*sm(q,0,1)**.75))
+    for s in(-1,1):
+        H=hip+V((0,s*.088,0)); on=s==act; ft=0
+        if ex==5:
+            A=V((.33,s*.1,.1)); K,A=ik(H,A,TH,SH,(1,0,0))
+        elif ex==3:
+            A=V((.41+.012*q,s*.1,.1+.075*q)); K,A=ik(H,A,TH,SH,(.6,0,1)); ft=-D(33)*q
+        else:
+            a,b=0,0
+            if on and ex==1: a,b,ft=D(7),D(50),D(50+18)*1-D(48)*q
+            if on and ex==2: a,b,ft=D(4)*q,D(78)*q,D(78+8)*q
+            if on and ex==4: a,b,ft=D(21)*q,D(3)*q,0
+            K=H+V((math.cos(a)*TH,s*.012,math.sin(a)*TH)); A=K+V((math.sin(b)*SH,0,-math.cos(b)*SH))
+        legs[s]=(H,K,A,ft,on and ex in(1,2,4) or ex==3)
+    up=V((math.sin(lean),0,math.cos(lean))); fw=V((up.z,0,-up.x))
+    chest=hip+up*.33+fw*(.012+.02*br); neck=hip+up*(.475+.012*br); head=neck+up*.155+fw*.03
+    if ex==5: head+=V((-.02*math.sin(lean),0,.0))
+    # clothes
+    bl=[(hip+up*.03+V((0,y,0)),.108,chest+V((0,y*1.1,0)),.106+.014*br) for y in(-.055,.055)]
+    bl+=[(chest+V((0,-.1,.09)),.062,chest+V((0,.1,.09)),.062)]
+    pt=[(hip+V((0,-.07,.01)),.108,hip+V((0,.07,.01)),.108)]; sk=[(neck-up*.03,.046,neck+up*.07,.043)]
+    for s in(-1,1):
+        H,K,A,ft,on=legs[s]
+        pt+=[(H,.092,K,.066),(K,.066,A+(K-A)*.13,.05)]; sk+=[(A+(K-A)*.2,.034,A,.034)]
+        f=V((math.cos(ft),0,math.sin(ft))); n=V((-math.sin(ft),0,math.cos(ft)))
+        blob([(A-n*.045-f*.03,.045,A-n*.052+f*.13,.04),(A-n*.052+f*.05+V((0,-.012,0)),.042,A-n*.052+f*.13+V((0,.012,0)),.04)],'active' if on else 'shoe',.009,6)
+        sh=neck+V((0,s*.165,0))-up*.055+V((0,0,.012*br))
+        if hands=='belly': W=hip+up*.17+fw*(.15+.03*br)+V((0,s*.055,0)); pole=(-.3,s,-.5)
+        elif hands=='seat': W=V((.03,s*.262,.475)); pole=(-1,s*.5,0)
+        else: W=H+(K-H)*.62+V((0,s*.012,.098)); pole=(-.5,s*.7,-.3)
+        if ex==5: W=W.lerp(V((.66,s*.16,.885)),sm(q,.08,.42)); pole=(-.5,s*.6,-.6)
+        E,W=ik(sh,W,.265,.245,pole)
+        hd=(W-E).normalized()
+        if hands=='seat': hd=V((.35,0,-.9)).normalized()
+        elif hands=='belly': hd=V((.05,-s,.0)).normalized()
+        else: hd=V((.95,-s*.1,-.2)).normalized()
+        if ex==5: hd=hd.lerp(V((1,0,-.05)),q).normalized()
+        bl+=[(sh,.058,sh.lerp(E,.92),.05)]
+        blob([(sh.lerp(E,.85),.036,E,.036),(E,.036,W,.028),(W,.028,W+hd*.06,.03),(W+hd*.02,.024,W+hd*.05+V((0,-s*.03,.015)),.014)],'skin',.007,5)
+    blob(pt,'pants'); blob(bl,'blouse'); blob(sk,'skin',.009,4)
+    # head
+    r=lean*.35
+    def hp(x,y,z): return head+V((x*math.cos(r)+z*math.sin(r),y,-x*math.sin(r)+z*math.cos(r)))
+    ball(head,.108,'skin',(.95,.88,1.08),r); ball(hp(-.022,0,.022),.113,'hair',(.96,.96,1.04),r)
+    ball(hp(-.125,0,.05),.052,'hair')
+    for a in range(5):
+        t=a*math.tau/5; ball(hp(-.095+.017*math.cos(t),-.075,.075+.017*math.sin(t)),.013,'petal')
+    ball(hp(-.095,-.084,.075),.009,'lip')
+    ball(hp(.106,0,-.012),.016,'skin',(1,.9,1.1))
+    for s in(-1,1):
+        ball(hp(.0885,s*.036,.018),.0095,'dark',(.6,1,1.15)); ball(hp(.0,s*.094,-.01),.021,'skin',(.8,.5,1.2))
+        ball(hp(.083,s*.052,-.03),.017,'lip',(.25,1,.7)).data.materials[0]=M['blush']
+    pts=[hp(.0935-abs(y)*.32,y,-.054+abs(y)**2*14) for y in(-.028,-.018,-.009,0,.009,.018,.028)]
+    for a,b in zip(pts,pts[1:]):
+        for t in(0,.5): ball(a.lerp(b,t),.0042,'lip')
+M['blush']=mat('blush','cf8468',.7)
+SEQ=[(0,'R'),(1,'R'),(1,'L'),(2,'R'),(2,'L'),(3,'R'),(4,'R'),(4,'L'),(5,'R')]
+os.makedirs(OUT,exist_ok=True)
+for ex,side in SEQ:
+    for o in TABLE: o.hide_render=ex!=5
+    if ex==5: look((2.55,-3.6,1.35),(.33,0,.8),64)
+    else: look((2.35,-3.1,1.3),(.24,0,.655),70)
+    for i in([0,12,23] if ex==5 else [0,23]) if TEST else range(N):
+        f=f"{OUT}/{ex}{side}-{i:02d}.png"
+        if os.path.exists(f) and not TEST: continue
+        pose(ex,i/(N-1),side); S.render.filepath=f; bpy.ops.render.render(write_still=True)
