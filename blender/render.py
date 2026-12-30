@@ -2,7 +2,7 @@
 python3 render.py OUT_DIR [test]      frames go from start pose (q=0) to end pose (q=1)."""
 import bpy, sys, os, math
 from mathutils import Vector as V
-OUT=sys.argv[1]; TEST=len(sys.argv)>2; N=30
+OUT=sys.argv[1]; TEST=len(sys.argv)>2; N=int(os.environ.get('N',30))   # VIEW=side and WRONG=lean|foot|half make films for testing the camera checker
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S=bpy.context.scene
 S.render.engine='CYCLES'; S.cycles.device='CPU'; S.cycles.samples=10; S.cycles.use_denoising=True
@@ -14,13 +14,13 @@ def mat(n,h,r=.75):
     m=bpy.data.materials.new(n); m.use_nodes=True; b=next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED')
     b.inputs['Base Color'].default_value=lin(h); b.inputs['Roughness'].default_value=r; return m
 M={k:mat(k,*v) for k,v in dict(skin=('d59a72',.6),hair=('a7adab',.7),blouse=('cf5f77',.85),pants=('2f3f78',.9),shoe=('3a2a24',.6),
-  active=('ffb81a',.65),wood=('8a5a36',.55),dark=('1c2422',.3),lip=('a8423f',.6),floor=('d9c7b0',.9),wall=('eef1ea',.95),rug=('9cc3b4',.95),rug2=('f3f1e6',.95),frame=('3b3340',.4),petal=('f7c21f',.6),white=('f4f1ea',.5)).items()}
+  active=('ffb81a',.65),wood=('8a5a36',.55),dark=('1c2422',.3),lip=('a8423f',.6),floor=('d9c7b0',.9),wall=('eef1ea',.95),rug=('9cc3b4',.95),rug2=('f3f1e6',.95),frame=('3b3340',.4),cab=('7fa79a',.7),cab2=('8fb5a8',.7),top=('efe9dc',.4),petal=('f7c21f',.6),white=('f4f1ea',.5)).items()}
 w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True
 bg=next(x for x in w.node_tree.nodes if x.type=='BACKGROUND'); bg.inputs[0].default_value=lin('f6f4ee'); bg.inputs[1].default_value=.78
 def lamp(loc,e,size,aim=(.25,0,.7)):
     d=bpy.data.lights.new('l','AREA'); d.energy=e; d.size=size; o=bpy.data.objects.new('l',d); o.location=loc
     o.rotation_euler=(V(aim)-V(loc)).to_track_quat('-Z','Y').to_euler(); S.collection.objects.link(o)
-lamp((1.6,-2.2,2.8),75,1.6); lamp((2.2,1.8,1.8),22,2)
+lamp((1.6,-2.2,2.8),75,1.6); lamp((2.2,1.8,1.8),22,2); lamp((-2.6,-1.6,2.7),85,1.6); REAR=S.objects[-1]
 cam=bpy.data.cameras.new('c'); C=bpy.data.objects.new('c',cam); S.collection.objects.link(C); S.camera=C
 def look(eye,aim,lens):
     C.location=eye; C.rotation_euler=(V(aim)-V(eye)).to_track_quat('-Z','Y').to_euler(); cam.lens=lens
@@ -38,7 +38,9 @@ for x in(-.22,.18):
     for y in(-.2,.2): box((x,y,.2),(.045,.045,.4),'wood')
 for y in(-.2,.2): box((-.235,y,.68),(.04,.045,.56),'wood')
 for z in(.62,.76,.9): box((-.235,0,z),(.028,.4,.07),'wood')
-TABLE=[box((.88,0,.83),(.56,.95,.04),'wood'),box((1.1,-.42,.4),(.05,.05,.8),'wood'),box((1.1,.42,.4),(.05,.05,.8),'wood')]
+TABLE=[box((.95,.3,.43),(.6,1.2,.82),'cab'),box((.94,.3,.86),(.68,1.24,.045),'top')]+[box((.645,y,.45),(.012,.36,.62),'cab2') for y in(-.08,.32,.7)]
+bpy.ops.mesh.primitive_plane_add(size=30,location=(1.27,0,0),rotation=(0,-math.pi/2,0)); BACK=bpy.context.object; BACK.data.materials.append(M['wall'])
+CHAIR=[o for o in S.objects if o.name.startswith('Cube') and o not in TABLE and o.location.length<20][1:]
 
 DYN=[]
 def ball(p,r,m,scale=(1,1,1),rot=0):
@@ -74,12 +76,20 @@ def pose(ex,q,side):
     hip=V((0,0,.535)); lean=D(1); br=0; hands='thigh'; legs={}
     if ex==0: br=q; hands='belly'
     if ex in(1,2,4): hands='seat'
+    if ex==6: lean=D(11)*(1-q)-D(1)*q
+    if ex in(7,8): hip=V((.33+(.012*q if ex==7 else 0),0,.92+(.075*q if ex==7 else 0))); lean=D(4); hands='counter'
     if ex==5:
         hip=V((.0+.36*sm(q,.12,.8),0,.535+.385*sm(q,.32,1))); lean=D(1+36*math.sin(math.pi*sm(q,0,1)**.75))
+    WR=os.environ.get('WRONG','')
+    if WR=='lean': lean=-D(24)*q
     for s in(-1,1):
         H=hip+V((0,s*.088,0)); on=s==act; ft=0
         if ex==5:
             A=V((.33,s*.1,.1)); K,A=ik(H,A,TH,SH,(1,0,0))
+        elif ex==7:
+            A=V((.33+.012*q,s*.1,.1+.075*q)); K,A=ik(H,A,TH,SH,(1,0,0)); ft=-D(33)*q
+        elif ex==8:
+            a=D(20)*q if on else 0; d=V((0,s*math.sin(a),-math.cos(a))); K=H+d*TH+V((.012,0,0)); A=H+d*(TH+SH)
         elif ex==3:
             A=V((.41+.012*q,s*.1,.1+.075*q)); K,A=ik(H,A,TH,SH,(.6,0,1)); ft=-D(33)*q
         else:
@@ -87,10 +97,11 @@ def pose(ex,q,side):
             if on and ex==1: a,b,ft=D(7),D(50),D(50+18)*1-D(48)*q
             if on and ex==2: a,b,ft=D(4)*q,D(78)*q,D(78+8)*q
             if on and ex==4: a,b,ft=D(21)*q,D(3)*q,0
+            if on and WR=='foot': a,b=0,D(50)*q
             K=H+V((math.cos(a)*TH,s*.012,math.sin(a)*TH)); A=K+V((math.sin(b)*SH,0,-math.cos(b)*SH))
-        legs[s]=(H,K,A,ft,on and ex in(1,2,4) or ex==3)
+        legs[s]=(H,K,A,ft,on and ex in(1,2,4,8) or ex in(3,7))
     up=V((math.sin(lean),0,math.cos(lean))); fw=V((up.z,0,-up.x))
-    chest=hip+up*.33+fw*(.012+.02*br); neck=hip+up*(.475+.012*br); head=neck+up*.155+fw*.03
+    chest=hip+up*.33+fw*(.012+.02*br); neck=hip+up*(.475+.012*br)+(fw*.05*(1-q) if ex==6 else V((0,0,0))); head=neck+up*.155+fw*(.03+(.035*(1-q) if ex==6 else 0))
     if ex==5: head+=V((-.02*math.sin(lean),0,.0))
     # clothes
     bl=[(hip+up*.03+V((0,y,0)),.108,chest+V((0,y*1.1,0)),.106+.014*br) for y in(-.055,.055)]
@@ -106,19 +117,22 @@ def pose(ex,q,side):
         sh=neck+V((0,s*.165,0))-up*.055+V((0,0,.012*br))
         if hands=='belly': W=hip+up*.17+fw*(.15+.03*br)+V((0,s*.055,0)); pole=(-.3,s,-.5)
         elif hands=='seat': W=V((.03,s*.262,.475)); pole=(-1,s*.5,0)
+        elif hands=='counter': W=V((.66,s*.17,.905)); pole=(-.5,s*.6,-.6)
         else: W=H+(K-H)*.62+V((0,s*.012,.098)); pole=(-.5,s*.7,-.3)
-        if ex==5: W=W.lerp(V((.66,s*.16,.885)),sm(q,.08,.42)); pole=(-.5,s*.6,-.6)
+        if ex==5:                                                   # push up from the seat, then rest hands on the counter
+            seat=V((.09,s*.262,.475)); W=W.lerp(seat,sm(q,0,.14)).lerp(V((.66,s*.17,.905)),sm(q,.42,.85)); pole=(-1,s*.6,-.2)
         E,W=ik(sh,W,.265,.245,pole)
         hd=(W-E).normalized()
         if hands=='seat': hd=V((.35,0,-.9)).normalized()
         elif hands=='belly': hd=V((.05,-s,.0)).normalized()
         else: hd=V((.95,-s*.1,-.2)).normalized()
+        if hands=='counter': hd=V((1,0,-.05)).normalized()
         if ex==5: hd=hd.lerp(V((1,0,-.05)),q).normalized()
         bl+=[(sh,.058,sh.lerp(E,.92),.05)]
         blob([(sh.lerp(E,.85),.036,E,.036),(E,.036,W,.028),(W,.028,W+hd*.06,.03),(W+hd*.02,.024,W+hd*.05+V((0,-s*.03,.015)),.014)],'skin',.007,5)
     blob(pt,'pants'); blob(bl,'blouse',.011,16); blob(sk,'skin',.009,4)
     # head
-    r=lean*.35+{1:D(7),2:D(3)+D(7)*q,4:D(3)+D(6)*q,3:D(4)+D(6)*q,0:-D(4)*q}.get(ex,0)
+    r=lean*.35+{6:D(12)*(1-q),7:D(3),8:D(3),1:D(7),2:D(3)+D(7)*q,4:D(3)+D(6)*q,3:D(4)+D(6)*q,0:-D(4)*q}.get(ex,0)
     def hp(x,y,z): return head+V((x*math.cos(r)+z*math.sin(r),y,-x*math.sin(r)+z*math.cos(r)))
     ball(head,.108,'skin',(.95,.88,1.08),r); ball(hp(-.022,0,.022),.113,'hair',(.96,.96,1.04),r)
     ball(hp(-.125,0,.05),.052,'hair')
@@ -141,12 +155,17 @@ def glasses(hp,r):
         for i in range(n): ball(a.lerp(b,i/(n-1))+V((0,s*.006*math.sin(math.pi*i/(n-1)),0)),.0026,'frame')
     for i in range(7): ball(hp(.107,-.012+.004*i,.02),.0026,'frame')
 M['blush']=mat('blush','cf8468',.7)
-SEQ=[(0,'R'),(1,'R'),(1,'L'),(2,'R'),(2,'L'),(3,'R'),(4,'R'),(4,'L'),(5,'R')]
+SEQ=[(0,'R'),(1,'R'),(1,'L'),(2,'R'),(2,'L'),(3,'R'),(4,'R'),(4,'L'),(5,'R'),(6,'R'),(7,'R'),(8,'R'),(8,'L')]
+if os.environ.get('ONLY'): SEQ=[x for x in SEQ if str(x[0]) in os.environ['ONLY']]
 os.makedirs(OUT,exist_ok=True)
 for ex,side in SEQ:
-    for o in TABLE: o.hide_render=ex!=5
-    if ex==5: look((2.55,-3.6,1.35),(.33,0,.8),64)
+    for o in TABLE: o.hide_render=ex not in(5,7,8)
+    BACK.hide_render=ex!=8; REAR.hide_render=ex!=8
+    for o in CHAIR: o.hide_render=ex==7 or ex==8
+    if ex in(5,7): look((.95,-4.35,1.3),(.36,0,.8),64)
+    elif ex==8: look((-3.6,-1.9,1.45),(.4,.02,.8),64)
     else: look((2.35,-3.1,1.3),(.24,0,.655),70)
+    if os.environ.get('VIEW')=='side' and ex!=8: look((.45,-5.4,1.0),(.36,0,.8),64)
     for i in([0,15,29] if ex==5 else [29]) if TEST else range(N):
         f=f"{OUT}/{ex}{side}-{i:02d}.png"
         if os.path.exists(f) and not TEST: continue

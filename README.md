@@ -2,13 +2,10 @@
 
 A simple app for an older person with scoliosis and knee pain, in Burmese and English.
 
-- Six slow chair exercises with 3D animations made in Blender, and a counter
-- Optional camera check for three exercises (straighten knee, lift knee, stand up)
-- One-tap routine of five sitting exercises with rests, and a gentler version for sore days
-- Sounds that rise for "move" and fall for "slowly back"
-- Ways to ease pain
-- A daily pain check with a 7-day view, and a 14-day list to share with the doctor
-- Warning signs and one-tap calls
+- **Camera check, on by default:** counts her real movements and shows "Right!" or what to fix, with the wrong body part in red
+- Three levels with nine exercises shown in 3D (made in Blender). It gets easier after pain, and only goes up if a doctor or physiotherapist agrees
+- A daily pain question, ways to ease pain, warning signs and one-tap calls
+- For family: record your own voice for her, a 14-day list for the doctor, and a 30-second strength check
 
 ## Put it online
 Repository **Settings → Pages → Deploy from a branch → main / (root) → Save**.
@@ -21,9 +18,13 @@ All text is in `index.html`, under `WORDS`. `en` is English and `my` is Burmese.
 `blender/render.py` makes every frame. Run `python3 blender/render.py frames`, then `python3 blender/pack.py frames anim`.
 
 ## Camera check
-Uses MediaPipe Pose (Apache-2.0, files in `pose/`) inside the browser. Video is never saved or uploaded.
-It needs an `https://` address, which GitHub Pages gives. It downloads about 12 MB the first time.
-It has been tested on the animated figure, not on real people. It is a helper, not a medical device, and it does not detect falls.
+`coach.js` holds the rules; MediaPipe Pose (Apache-2.0, in `pose/`) finds the body points. It all runs in the phone's browser and video is never saved or uploaded.
+Tests: `node test/coach.test.js` plays right and wrong movements to the checker.
+
+- Judged right or wrong: straighten knee, lift knee, stand up, leg to the side (phone behind her)
+- Counted only: heel raises. Posture only: sit tall. Not checked: ankle, breathing
+- It cannot tell reliably which leg is moving from the side. It does not judge pain, balance, safety or the shape of the back, and it does not detect falls
+- Tested with moving test figures, not yet with real people. The limits in `coach.js` may need tuning
 
 ## Colours
 One colour has one meaning, and labels or shapes always say the same thing:
