@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ဖွားဖွား · Grandma's Day</title>
+<title>အန်းမား · Grandma's Day</title>
 <meta name="claude:search" content="A phone app in Burmese and English with six slow chair exercises shown as 3D animations, ways to ease back and knee pain, a daily pain check and a page of warning signs with call buttons. Very large text and buttons, white cards on pale green, with flowers that open after each exercise.">
 <meta name="description" content="Gentle chair exercises and comfort tips in Burmese and English">
-<meta name="theme-color" content="#17594a">
+<meta name="theme-color" content="#0f5c4c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#e9f3ee;--card:#fff;--ink:#12302a;--soft:#3f5b54;--jade:#17594a;--gold:#f5b921;--line:#b9d0c6;--red:#a3261c;--redbg:#fdeceA;color-scheme:light}
+:root{--bg:#f3f4ef;--card:#fff;--ink:#1a1a24;--soft:#474a57;--jade:#0f5c4c;--blue:#2c4796;--plum:#762a69;--red:#a3161f;--redbg:#fde9e7;--gold:#ffc02e;--line:#b4b8b0;--c:var(--jade);--sky:#cfe5dc;color-scheme:light}
+/* One colour, one meaning: jade = exercise, blue = easing pain, plum = how I feel, red = help or stop, gold = progress and the leg that moves */
+[data-s=relief],[data-s=rest]{--c:var(--blue)}[data-s=feel],[data-s=report],[data-s=settings]{--c:var(--plum)}[data-s=help],[data-s=stop]{--c:var(--red)}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--ink);font:400 1.375rem/1.5 system-ui,-apple-system,"Noto Sans","Noto Sans Myanmar","Myanmar Sangam MN","Myanmar Text",Padauk,sans-serif;-webkit-text-size-adjust:100%}
 :lang(my){line-height:1.85}
@@ -26,31 +28,37 @@ button,.btn{font:inherit;color:inherit;border:0;border-radius:1rem;min-height:4r
 button:focus-visible,.btn:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 button:active,.btn:active{transform:scale(.98)}
 .small{background:var(--card);border:2px solid var(--line);min-height:3.5rem;font-weight:600;padding:.25rem 1rem}
-.main{background:var(--jade);color:#fff;font-weight:700;width:100%;text-align:center;display:block}
-.second{background:var(--card);border:2px solid var(--jade);color:var(--jade);font-weight:700;width:100%;text-align:center;display:block}
+.main{background:var(--c);color:#fff;font-weight:700;width:100%;text-align:center;display:block}
+.second{background:var(--card);border:2px solid var(--c);color:var(--c);font-weight:700;width:100%;text-align:center;display:block}
 .danger{background:var(--red);color:#fff;font-weight:700;width:100%;text-align:center;display:block}
 .stack{display:grid;gap:.85rem;margin-top:1.1rem}
+.head{margin:calc(-1*max(1rem,env(safe-area-inset-top))) -1rem 1.1rem;padding:max(1rem,env(safe-area-inset-top)) 1rem 1.1rem;background:var(--c);color:#fff;border-radius:0 0 1.5rem 1.5rem}
+.head .bar{margin-bottom:.7rem}.head .small{color:var(--ink);border-color:transparent}
+[data-s=home] .head{background:var(--sky);color:var(--ink)}
+.tile.relief{background:var(--blue);color:#fff}.tile.feel{background:var(--plum);color:#fff}
+.next{display:flex;align-items:center;gap:1rem;margin-top:.7rem}.next b{font-size:3.4rem;line-height:1.6;color:var(--jade);min-width:4rem;text-align:center;font-variant-numeric:tabular-nums}
+.log{list-style:none;padding:0}.log li{display:grid;font-size:1.15rem;grid-template-columns:auto 2.4rem 1fr;gap:.6rem;align-items:center;border-top:1px solid var(--line);margin:0;padding:.5rem 0}.log li span:first-child{min-width:5.6rem;white-space:nowrap}.log li:first-child{border:0}.log svg{width:2.4rem;height:2.4rem;display:block}
 .branch{display:block;width:100%;height:auto;margin:.5rem 0 0}
 .tile{background:var(--card);width:100%;display:flex;align-items:center;gap:1rem;font-weight:700;min-height:5.25rem}
 .tile svg{flex:none;width:3rem;height:3rem}
-.tile.go{background:var(--jade);color:#fff}
-.tile.help{background:var(--redbg);color:var(--red)}
+.tile.go{min-height:6.5rem;font-size:1.6rem;background:var(--jade);color:#fff}
+.tile.help{background:var(--red);color:#fff}
 .card{background:var(--card);border-radius:1rem;padding:1.1rem 1.2rem}
 .card.warn{background:var(--redbg)}
 ul{padding-left:1.4rem;margin-top:.5rem}li{margin:.45rem 0}
 .fig{background:var(--card);border-radius:1rem;display:block;width:100%;height:auto;max-height:42vh}
-.stage{position:relative}.stage canvas{background:#dbe9e2;border-radius:1rem;display:block;width:100%;aspect-ratio:480/420;max-height:44vh;object-fit:contain}
+.stage{position:relative}.stage canvas{background:#e6e4da;border-radius:1rem;display:block;width:100%;aspect-ratio:480/420;max-height:44vh;object-fit:contain}
 .camview{position:absolute;right:.6rem;top:.6rem;width:30%;border-radius:.7rem;overflow:hidden;border:3px solid #fff;background:#12302a;transform:scaleX(-1)}
 .camview video,.camview canvas{display:block;width:100%;height:auto;aspect-ratio:auto;max-height:none;border-radius:0;background:none}.camview canvas{position:absolute;inset:0;height:100%}
 .tip{border-radius:1rem;padding:.6rem 1rem;margin-top:.7rem;font-weight:700;font-size:1.6rem;min-height:4.4rem;display:flex;align-items:center;background:var(--card)}
-.tip.good{background:var(--jade);color:#fff}.tip.fix{background:#ffe08a}
+.tip.good{background:var(--jade);color:#fff}.tip.fix{background:var(--gold)}
 .count{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:.8rem 0;min-height:5rem}
-.count b{font-size:4rem;line-height:1.2;color:var(--jade);font-variant-numeric:tabular-nums}
+.count b{font-size:4rem;line-height:1.6;color:var(--jade);font-variant-numeric:tabular-nums}
 .cue{font-size:1.6rem;font-weight:700}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
 .face{background:var(--card);text-align:center;font-weight:700;padding:1rem .5rem;border:4px solid transparent}
 .face svg{width:4.5rem;height:4.5rem;display:block;margin:0 auto .4rem}
-.face[aria-pressed=true]{border-color:var(--jade)}
+.face[aria-pressed=true]{border-color:var(--plum)}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:.25rem;text-align:center;font-size:1rem;margin-top:.8rem}
 .week svg,.week i{display:block;width:100%;max-width:2.6rem;aspect-ratio:1;margin:0 auto .2rem}
 .week i{border:3px dashed var(--line);border-radius:50%}
@@ -67,9 +75,9 @@ input{font:inherit;width:100%;min-height:4rem;border:2px solid var(--soft);borde
 const T={
 en:{
  other:"မြန်မာ",back:"Back",home:"Home",
- hi:["Good morning, Grandma","Good afternoon, Grandma","Good evening, Grandma"],
+ hi:["Good morning, အန်းမား","Good afternoon, အန်းမား","Good evening, အန်းမား"],
  bloom:"Each exercise opens a flower.",allbloom:"All flowers are open. Well done!",
- tEx:"Chair exercises",tRelief:"Ease the pain",tFeel:"How do I feel today?",tHelp:"Get help",settings:"Phone numbers",
+ tEx:"Chair exercises",tRelief:"Ease the pain",tFeel:"How do I feel today?",tHelp:"Get help",settings:"Settings",
  readyT:"Before you start",
  ready:["Ask your doctor or physiotherapist if these exercises are right for you.","Use a strong chair with no wheels. Put it against a wall.","Wear shoes that do not slip. Keep water near you.","Move slowly. Do not twist or bend your back.","A little muscle work is fine. Pain is not. Stop if it hurts."],
  readyQ:"How is your pain now?",okgo:"I am fine to start",bad:"It hurts a lot today",
@@ -102,21 +110,26 @@ en:{
  soon:"Call the doctor today if",
  amber:["Your knee is very painful, swollen, red or hot","You cannot stand on your leg or move your knee","The pain is getting worse"],
  call:n=>`Call ${n}`,family:"family",callE:n=>`Call ambulance: ${n}`,noNum:"No phone number is saved yet. Ask your family to add one.",add:"Add phone numbers",
- fn:"Family member's name",fp:"Family phone number",ep:"Ambulance number where Grandma lives",save:"Save",kept:"Saved on this phone only.",
+ fn:"Family member's name",fp:"Family phone number",ep:"Ambulance number where အန်းမား lives",save:"Save",kept:"Saved on this phone only.",
  camT:"Check me with the camera",camHow:["Stand the phone upright about 2 metres away, to the side of your chair.","Your whole body must show, from head to feet.","Wear clothes that are not too loose. Use a bright room."],
  camPriv:"The video stays on this phone. It is not saved or sent.",camLimit:"The camera can make mistakes. If it hurts, stop, even if the camera says good.",camOn:"Turn on camera",camLoad:"Getting ready. The first time can take a minute.",
  camErr:"The camera did not start. Allow the camera for this page, then try again. You can also exercise without it.",camNo:"Exercise without camera",
  tip:{see:"Move so I can see your head and feet",side:"Turn your chair sideways to the phone",wait:"I can see you",good:"Good!",tall:"Sit tall. Do not lean back.",more:"A little more, only if it does not hurt",slow:"More slowly",stand:"Stand tall if you can",back:"Keep your back straight"},
  saw:(a,b)=>`The camera saw ${a} good ones out of ${b}.`,
+ sore:"A little sore",gentle:"Gentle day: fewer repeats.",all:"Start all five",allP:"Sitting exercises, one after another, with rests.",one:"Or choose one",
+ next:"Next",now2:"Start now",more:"More rest",fin:"Finish for today",week:"Days with exercise this week",
+ rep14:"Show the doctor",repP:"The last 14 days on this phone.",share:"Share with doctor or family",copied:"Copied. You can paste it in a message.",noShare:"This phone cannot share it. Show this screen instead.",exN:n=>+n===1?"1 exercise":`${n} exercises`,none:"–",
+ sndOn:"Sounds are on",sndOff:"Sounds are off",sndP:"Rising sound: move. Falling sound: slowly back.",nums:"Phone numbers",
+ inst:"Put on my phone",instT:"Use it like an app",instI:["Open this page in Safari.","Tap the Share button (a square with an arrow).","Choose Add to Home Screen, then Add."],instA:["Open this page in Chrome.","Tap the menu (three dots).","Choose Add to Home screen or Install app."],instP:"It then has its own picture on the phone. After the first full use it also opens without internet.",
  foot:"This app gives general advice. It does not replace a doctor."
 },
 my:{
  other:"English",back:"နောက်သို့",home:"ပင်မစာမျက်နှာ",
- hi:["မင်္ဂလာနံနက်ခင်းပါ ဖွားဖွား","မင်္ဂလာနေ့လယ်ခင်းပါ ဖွားဖွား","မင်္ဂလာညနေခင်းပါ ဖွားဖွား"],
- bloom:"လေ့ကျင့်ခန်းတစ်ခုလုပ်တိုင်း ပန်းတစ်ပွင့် ပွင့်ပါမယ်။",allbloom:"ပန်းတွေ အားလုံးပွင့်ပါပြီ။ တော်လိုက်တာ ဖွားဖွား!",
- tEx:"ထိုင်ခုံလေ့ကျင့်ခန်း",tRelief:"နာတာ သက်သာအောင်",tFeel:"ဒီနေ့ နေလို့ကောင်းလား",tHelp:"အကူအညီယူရန်",settings:"ဖုန်းနံပါတ်များ",
+ hi:["မင်္ဂလာနံနက်ခင်းပါ အန်းမား","မင်္ဂလာနေ့လယ်ခင်းပါ အန်းမား","မင်္ဂလာညနေခင်းပါ အန်းမား"],
+ bloom:"လေ့ကျင့်ခန်းတစ်ခုလုပ်တိုင်း ပန်းတစ်ပွင့် ပွင့်ပါမယ်။",allbloom:"ပန်းတွေ အားလုံးပွင့်ပါပြီ။ တော်လိုက်တာ အန်းမား!",
+ tEx:"ထိုင်ခုံလေ့ကျင့်ခန်း",tRelief:"နာတာ သက်သာအောင်",tFeel:"ဒီနေ့ နေလို့ကောင်းလား",tHelp:"အကူအညီယူရန်",settings:"ဆက်တင်များ",
  readyT:"မစခင် ဖတ်ပါ",
- ready:["ဒီလေ့ကျင့်ခန်းတွေ ဖွားဖွားနဲ့ သင့်တော်မသင့်တော် ဆရာဝန်ကို အရင်မေးပါ။","ခိုင်ခံ့ပြီး ဘီးမပါတဲ့ ထိုင်ခုံကို သုံးပါ။ နံရံနဲ့ ကပ်ထားပါ။","မချော်တဲ့ ဖိနပ်စီးပါ။ သောက်ရေကို အနားမှာထားပါ။","ဖြည်းဖြည်းလုပ်ပါ။ ခါးကို မလိမ်ပါနဲ့၊ မကုန်းပါနဲ့။","ကြွက်သား နည်းနည်းတင်းတာ ရပါတယ်။ နာရင်တော့ ရပ်ပါ။"],
+ ready:["ဒီလေ့ကျင့်ခန်းတွေ အန်းမားနဲ့ သင့်တော်မသင့်တော် ဆရာဝန်ကို အရင်မေးပါ။","ခိုင်ခံ့ပြီး ဘီးမပါတဲ့ ထိုင်ခုံကို သုံးပါ။ နံရံနဲ့ ကပ်ထားပါ။","မချော်တဲ့ ဖိနပ်စီးပါ။ သောက်ရေကို အနားမှာထားပါ။","ဖြည်းဖြည်းလုပ်ပါ။ ခါးကို မလိမ်ပါနဲ့၊ မကုန်းပါနဲ့။","ကြွက်သား နည်းနည်းတင်းတာ ရပါတယ်။ နာရင်တော့ ရပ်ပါ။"],
  readyQ:"အခု ဘယ်လောက်နာနေလဲ",okgo:"လုပ်လို့ရပါတယ်",bad:"ဒီနေ့ အရမ်းနာတယ်",
  restT:"ဒီနေ့ လေ့ကျင့်ခန်း နားပါ",rest:"ကိစ္စမရှိပါဘူး။ နာတာသက်သာစေတဲ့ နည်းတွေကို စမ်းကြည့်ပါ။ အခုမှစနာတာ၊ အရမ်းနာတာ၊ ပိုဆိုးလာတာဆိုရင် မိသားစုကိုပြောပြီး ဆရာဝန်ကို ဆက်သွယ်ပါ။",
  pick:"တစ်ခုရွေးပါ",begin:"စမယ်",pause:"ခဏရပ်",cont:"ဆက်လုပ်",stop:"နာတယ် – ရပ်မယ်",skip:"နောက်တစ်ခု",
@@ -147,12 +160,17 @@ my:{
  soon:"ဒါတွေဖြစ်ရင် ဆရာဝန်ကို ဒီနေ့ပဲ ဆက်သွယ်ပါ",
  amber:["ဒူး အရမ်းနာတာ၊ ရောင်တာ၊ နီတာ၊ ပူတာ","ခြေထောက်ထောက်လို့မရတာ၊ ဒူးလှုပ်လို့မရတာ","နာတာ ပိုဆိုးလာတာ"],
  call:n=>`${n} ကို ဖုန်းခေါ်မယ်`,family:"မိသားစု",callE:n=>`လူနာတင်ယာဉ် ခေါ်မယ် – ${n}`,noNum:"ဖုန်းနံပါတ် မထည့်ရသေးပါ။ မိသားစုကို ထည့်ခိုင်းပါ။",add:"ဖုန်းနံပါတ် ထည့်မယ်",
- fn:"မိသားစုဝင် အမည်",fp:"မိသားစု ဖုန်းနံပါတ်",ep:"ဖွားဖွားနေတဲ့နေရာက လူနာတင်ယာဉ် ဖုန်းနံပါတ်",save:"သိမ်းမယ်",kept:"ဒီဖုန်းထဲမှာပဲ သိမ်းထားပါတယ်။",
+ fn:"မိသားစုဝင် အမည်",fp:"မိသားစု ဖုန်းနံပါတ်",ep:"အန်းမားနေတဲ့နေရာက လူနာတင်ယာဉ် ဖုန်းနံပါတ်",save:"သိမ်းမယ်",kept:"ဒီဖုန်းထဲမှာပဲ သိမ်းထားပါတယ်။",
  camT:"ကင်မရာနဲ့ စစ်ကြည့်မယ်",camHow:["ဖုန်းကို ထိုင်ခုံဘေးဘက် ၂ မီတာလောက်အကွာမှာ မတ်မတ်ထောင်ထားပါ။","ခေါင်းကနေ ခြေထောက်အထိ တစ်ကိုယ်လုံး မြင်ရပါမယ်။","အရမ်းမပွတဲ့ အဝတ်ဝတ်ပါ။ အလင်းရောင်ကောင်းတဲ့ အခန်းမှာ လုပ်ပါ။"],
  camPriv:"ဗီဒီယိုက ဒီဖုန်းထဲမှာပဲ ရှိပါတယ်။ သိမ်းလည်းမသိမ်းပါ၊ ပို့လည်းမပို့ပါ။",camLimit:"ကင်မရာ မှားနိုင်ပါတယ်။ ကင်မရာက ကောင်းတယ်ပြောရင်တောင် နာရင် ရပ်ပါ။",camOn:"ကင်မရာဖွင့်မယ်",camLoad:"ပြင်ဆင်နေပါတယ်။ ပထမဆုံးအကြိမ် တစ်မိနစ်လောက် ကြာနိုင်ပါတယ်။",
  camErr:"ကင်မရာ ဖွင့်လို့မရပါ။ ကင်မရာသုံးခွင့်ပေးပြီး ပြန်စမ်းကြည့်ပါ။ ကင်မရာမပါဘဲလည်း လုပ်လို့ရပါတယ်။",camNo:"ကင်မရာမပါဘဲ လုပ်မယ်",
  tip:{see:"ခေါင်းနဲ့ ခြေထောက် မြင်ရအောင် နေရာရွှေ့ပါ",side:"ထိုင်ခုံကို ဖုန်းနဲ့ ဘေးတိုက် လှည့်ပါ",wait:"မြင်ရပါပြီ",good:"ကောင်းတယ်!",tall:"မတ်မတ်ထိုင်ပါ။ နောက်မလှန်ပါနဲ့။",more:"မနာရင် နည်းနည်းထပ်လုပ်ပါ",slow:"ပိုဖြည်းဖြည်းလုပ်ပါ",stand:"ရရင် မတ်မတ်ရပ်ပါ",back:"ခါးကို ဆန့်ထားပါ"},
  saw:(a,b)=>`${b} ကြိမ်မှာ ${a} ကြိမ် ကောင်းတာ ကင်မရာက မြင်ရပါတယ်။`,
+ sore:"နည်းနည်းနာတယ်",gentle:"ဒီနေ့ အကြိမ်လျှော့ပြီး ဖြည်းဖြည်းလုပ်မယ်။",all:"ငါးခုလုံး စလုပ်မယ်",allP:"ထိုင်လျက်လေ့ကျင့်ခန်းတွေကို နားပြီး တစ်ခုပြီးတစ်ခု လုပ်မယ်။",one:"တစ်ခုတည်း ရွေးလုပ်မယ်",
+ next:"နောက်တစ်ခု",now2:"အခုစမယ်",more:"ထပ်နားမယ်",fin:"ဒီနေ့ ဒီလောက်ပဲ",week:"ဒီတစ်ပတ် လေ့ကျင့်ခန်းလုပ်တဲ့နေ့များ",
+ rep14:"ဆရာဝန်ကို ပြရန်",repP:"ဒီဖုန်းထဲက နောက်ဆုံး ၁၄ ရက် မှတ်တမ်း။",share:"ဆရာဝန်၊ မိသားစုဆီ ပို့မယ်",copied:"ကူးယူပြီးပါပြီ။ မက်ဆေ့ချ်ထဲမှာ ထည့်ပို့နိုင်ပါတယ်။",noShare:"ဒီဖုန်းက ပို့လို့မရပါ။ ဒီမျက်နှာပြင်ကို ပြပါ။",exN:n=>`လေ့ကျင့်ခန်း ${n} ခု`,none:"–",
+ sndOn:"အသံ ဖွင့်ထားတယ်",sndOff:"အသံ ပိတ်ထားတယ်",sndP:"အသံတက်ရင် လှုပ်ပါ။ အသံကျရင် ဖြည်းဖြည်းပြန်ချပါ။",nums:"ဖုန်းနံပါတ်များ",
+ inst:"ဖုန်းထဲ ထည့်မယ်",instT:"အက်ပ်လို သုံးရန်",instI:["ဒီစာမျက်နှာကို Safari နဲ့ ဖွင့်ပါ။","Share ခလုတ် (မြှားပါတဲ့ လေးထောင့်) ကို နှိပ်ပါ။","Add to Home Screen ကို ရွေးပြီး Add ကို နှိပ်ပါ။"],instA:["ဒီစာမျက်နှာကို Chrome နဲ့ ဖွင့်ပါ။","အစက်သုံးစက် မီနူးကို နှိပ်ပါ။","Add to Home screen ဒါမှမဟုတ် Install app ကို ရွေးပါ။"],instP:"ဖုန်းမျက်နှာပြင်မှာ ပုံလေးပေါ်လာပါမယ်။ တစ်ခါသုံးပြီးရင် အင်တာနက်မရှိလည်း ဖွင့်လို့ရပါတယ်။",
  foot:"ဒီအက်ပ်က အထွေထွေ အကြံပြုချက်ပါ။ ဆရာဝန်ကို အစားမထိုးနိုင်ပါ။"
 }};
 /* reps, seconds to hold, two sides? */
@@ -170,6 +188,10 @@ const num=n=>lang==="my"?String(n).replace(/\d/g,c=>"၀၁၂၃၄၅၆၇၈
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const tel=s=>String(s||"").replace(/[၀-၉]/g,c=>"၀၁၂၃၄၅၆၇၈၉".indexOf(c)).replace(/[^\d+]/g,"");
 const doneToday=()=>store.get("done",{})[key()]||[];
+/* reps is lower on a sore day; routine = doing all five sitting exercises */
+let routine=false,rest=null;const reps=()=>store.get("reps",{})[key()]||5;
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d};
+const countOn=d=>store.get("days",{})[key(d)]||0;
 
 /* ---------- drawings ---------- */
 const flower=(x,y,s,open)=>open
@@ -177,22 +199,22 @@ const flower=(x,y,s,open)=>open
  :`<ellipse cx="${x}" cy="${y}" rx="${8*s}" ry="${11*s}" fill="#8fb9a5" stroke="#17594a" stroke-width="2"/>`;
 function branch(){const d=doneToday(),p=[[45,72],[98,42],[150,68],[202,34],[254,60],[306,30]];
  return `<svg class="branch" viewBox="0 0 350 110" aria-hidden="true"><path d="M5 100C90 88 200 88 345 58" fill="none" stroke="#6b4a2f" stroke-width="7" stroke-linecap="round"/>${p.map(([x,y])=>`<path d="M${x} ${y}L${x-6} ${97-x*.09}" stroke="#6b4a2f" stroke-width="3"/>`).join("")}${p.map(([x,y],i)=>flower(x,y,1.05,d.includes(i))).join("")}</svg>`}
-const FC=["#8fd0a9","#cfe08a","#f7c766","#ee9a8c"];
-const face=i=>`<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="${FC[i]}" stroke="#12302a" stroke-width="2.5"/><circle cx="21" cy="25" r="3.2" fill="#12302a"/><circle cx="39" cy="25" r="3.2" fill="#12302a"/><path d="${["M17 36Q30 50 43 36","M19 38Q30 44 41 38","M20 41H40","M18 45Q30 32 42 45"][i]}" fill="none" stroke="#12302a" stroke-width="3" stroke-linecap="round"/></svg>`;
+const FC=["#fff0b3","#ffc02e","#e2702a","#8c1a2b"];
+const face=i=>{const k=i===3?"#fff":"#1a1a24";return `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="${FC[i]}" stroke="#12302a" stroke-width="2.5"/><circle cx="21" cy="25" r="3.2" fill="${k}"/><circle cx="39" cy="25" r="3.2" fill="${k}"/><path d="${["M17 36Q30 50 43 36","M19 38Q30 44 41 38","M20 41H40","M18 45Q30 32 42 45"][i]}" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round"/></svg>`};
 const ic={ex:'<path d="M12 6v34M12 26h20v14M32 26V10" /><circle cx="22" cy="11" r="5"/><path d="M22 17v9"/>',relief:'<path d="M24 41S7 30 7 18a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 12-17 23-17 23z"/>',feel:'<circle cx="24" cy="24" r="17"/><path d="M16 28q8 8 16 0M18 19v1M30 19v1"/>',help:'<path d="M14 6l7 2 2 9-5 4q3 7 9 10l5-5 8 3 1 7q-3 5-9 4Q10 34 8 13q1-6 6-7z"/>'};
 const icon=k=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
 
-/* 3D pictures made in Blender: 24 frames per file, 6 across and 4 down */
+/* 3D pictures made in Blender: 30 frames per file, 6 across and 5 down */
 const imgs={};
-function sheet(n){if(!imgs[n]){const m=new Image();m.onload=()=>{m.ok=1;m.onok&&m.onok()};m.src="anim/"+n+".webp";imgs[n]=m}return imgs[n]}
+function sheet(n){if(!imgs[n]){const m=new Image();m.onload=()=>{m.ok=1;m.onok&&m.onok()};m.src="anim/"+n+"-30.webp";imgs[n]=m}return imgs[n]}
 const TWO=[1,2,4];
 function drawFig(cv,i,q,side){const m=sheet(i+(side&&TWO.includes(i)?"L":"R"));if(!m.ok){m.onok=()=>cv.isConnected&&drawFig(cv,i,q,side);return}
- const w=m.width/6,h=m.height/4,f=Math.round(q*23),x=cv.getContext("2d");x.drawImage(m,f%6*w,(f/6|0)*h,w,h,0,0,480,420);
- if(i===0){x.beginPath();x.arc(388,120,24+q*34,0,7);x.fillStyle="#17594a";x.globalAlpha=.55;x.fill();x.globalAlpha=1}}
+ const w=m.width/6,h=m.height/5,p=q*29,f=Math.min(28,p|0),x=cv.getContext("2d"),put=(n,a)=>{x.globalAlpha=a;x.drawImage(m,n%6*w,(n/6|0)*h,w,h,0,0,480,420)};put(f,1);if(p-f>.03)put(f+1,Math.min(1,p-f));x.globalAlpha=1;
+ if(i===0){x.beginPath();x.arc(388,120,24+q*34,0,7);x.fillStyle="#0f5c4c";x.globalAlpha=.7;x.fill();x.globalAlpha=1}}
 const stage=(x="")=>`<div class="stage"><canvas id="fig" width="480" height="420" aria-hidden="true"></canvas>${x}</div>`;
 const ease=q=>q*q*(3-2*q),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 function demo(i){const cv=document.getElementById("fig"),t0=performance.now();drawFig(cv,i,calm?1:0,0);if(calm)return;
- timer=setInterval(()=>{const p=((performance.now()-t0)/1000)%7;drawFig(cv,i,p<1?0:p<3.5?ease((p-1)/2.5):p<4.5?1:ease(1-(p-4.5)/2.5),0)},60)}
+ timer=setInterval(()=>{const p=((performance.now()-t0)/1000)%7;drawFig(cv,i,p<1?0:p<3.5?ease((p-1)/2.5):p<4.5?1:ease(1-(p-4.5)/2.5),0)},33)}
 
 /* ---------- camera check: runs in this phone's browser, nothing is uploaded ---------- */
 const CAM=[2,4,5];
@@ -227,17 +249,22 @@ function judge(i,m,phase,frac,st){if(!m)return "see";if(m.front)return "side";
  const a=amount(i,m,st.base);if(phase==="go"&&frac<.15)st.peak=0;st.peak=Math.max(st.peak||0,a);
  if(i!==5&&m.lean<-22&&m.lean<st.base.lean-8)return "tall";
  if(i===5&&m.lean>62)return "back";
- if(phase==="hold"){if(i===5)return a>.75&&Math.abs(m.lean)<25?"good":frac<.4?"wait":"stand";return a>(i===2?.6:.45)?"good":frac<.4?"wait":"more"}
+ if(phase==="hold"){if(i===5)return a>.75&&Math.abs(m.lean)<25?"good":frac<.4?"wait":"stand";return a>(i===2?.36:.45)?"good":frac<.4?"wait":"more"}
  if(phase==="bk"&&frac<.3&&st.peak>.6&&a<.2)return "slow";
  return "wait"}
 let audio=null;
-function ding(){try{audio=audio||new (window.AudioContext||webkitAudioContext)();[660,880].forEach((f,k)=>{const o=audio.createOscillator(),g=audio.createGain(),t0=audio.currentTime+k*.13;o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.25,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+.35);o.connect(g).connect(audio.destination);o.start(t0);o.stop(t0+.4)})}catch(e){}}
+function wake(){try{audio=audio||new (window.AudioContext||webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch(e){}}
+function tone(f1,f2,at=0,len=.35){if(!audio||!store.get("snd",true))return;const o=audio.createOscillator(),g=audio.createGain(),t0=audio.currentTime+at;o.frequency.setValueAtTime(f1,t0);o.frequency.linearRampToValueAtTime(f2,t0+len);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.22,t0+.03);g.gain.exponentialRampToValueAtTime(.0001,t0+len);o.connect(g).connect(audio.destination);o.start(t0);o.stop(t0+len+.05)}
+const ding=()=>{tone(784,784,0,.3);tone(1047,1047,.14,.4)};
+const SOUND={go:()=>tone(330,560),hold:()=>tone(560,560,0,.18),bk:()=>tone(560,330)};
 
 /* ---------- read aloud: shown only if this phone has a voice for the language ---------- */
 const voice=()=>window.speechSynthesis&&speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith(lang));
 const say=s=>{const v=voice();if(!v)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.voice=v;u.lang=v.lang;u.rate=.85;speechSynthesis.speak(u)};
 const hush=()=>window.speechSynthesis&&speechSynthesis.cancel();
 
+let offer=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();offer=e});addEventListener("appinstalled",()=>{if(view[0]==="home")render()});
+const installed=()=>navigator.standalone===true||matchMedia("(display-mode:standalone)").matches;
 /* ---------- screens ---------- */
 const list=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
 const B=(act,label,cls="main")=>`<button class="${cls}" data-go="${act}">${label}</button>`;
@@ -246,16 +273,22 @@ function calls(){const c=t(),n=store.get("nums",{}),f=tel(n.fp),e=tel(n.ep);
  if(f)h+=`<a class="btn main" href="tel:${f}">${c.call(esc(n.fn||c.family))}</a>`;
  if(!e||!f)h+=(h?"":`<p>${c.noNum}</p>`)+B("settings",c.add,"second");return h}
 const S={
- home(){const c=t(),hr=new Date().getHours(),d=doneToday().length;
-  return `<h1 tabindex="-1">${c.hi[hr<12?0:hr<16?1:2]}</h1>${branch()}<p class="soft">${d>=6?c.allbloom:c.bloom}</p><div class="stack">
+ home(){const c=t(),hr=new Date().getHours(),d=doneToday().length;let w="";for(let k=6;k>=0;k--){const x=ago(k);w+=`<div><svg viewBox="-24 -24 48 48" aria-hidden="true">${countOn(x)?flower(0,2,1,true):`<circle r="15" fill="none" stroke="#7b8078" stroke-width="2.5" stroke-dasharray="5 4"/>`}</svg>${c.days[x.getDay()]}</div>`}
+  return `<h1 tabindex="-1">${c.hi[hr<12?0:hr<16?1:2]}</h1>${branch()}<p>${d>=6?c.allbloom:c.bloom}</p>|<div class="stack" style="margin-top:0">
   <button class="tile go" data-go="ready">${icon("ex")}<span>${c.tEx}</span></button>
-  <button class="tile" data-go="relief">${icon("relief")}<span>${c.tRelief}</span></button>
-  <button class="tile" data-go="feel">${icon("feel")}<span>${c.tFeel}</span></button>
+  <button class="tile relief" data-go="relief">${icon("relief")}<span>${c.tRelief}</span></button>
+  <button class="tile feel" data-go="feel">${icon("feel")}<span>${c.tFeel}</span></button>
   <button class="tile help" data-go="help">${icon("help")}<span>${c.tHelp}</span></button>
-  ${B("settings",c.settings,"second")}</div><p class="foot soft">${c.foot}</p>`},
- ready(){const c=t();return `<h1 tabindex="-1">${c.readyT}</h1><div class="card" style="margin-top:.8rem">${list(c.ready)}</div><h2 style="margin-top:1.2rem">${c.readyQ}</h2><div class="stack">${B("list",c.okgo)}${B("rest",c.bad,"second")}</div>`},
+  <div class="card"><b>${c.week}</b><div class="week">${w}</div></div>
+  ${installed()?"":`<button class="second" id="inst">${c.inst}</button>`}${B("settings",c.settings,"small")}</div><p class="foot soft">${c.foot}</p>`},
+ ready(){const c=t();return `<h1 tabindex="-1">${c.readyT}</h1>|<div class="card">${list(c.ready)}</div><h2 style="margin-top:1.2rem">${c.readyQ}</h2><div class="stack"><button class="main" data-go="list" data-reps="5">${c.okgo}</button><button class="second" data-go="list" data-reps="3">${c.sore}</button>${B("rest",c.bad,"danger")}</div>`},
+ next(i){const c=t(),e=c.ex[i];return `<h1 tabindex="-1">${num(i+1)}. ${e.n}</h1>|${stage()}<p>${e.d}</p><div class="next"><b id="left"></b><div class="cue">${c.get}</div></div><div class="stack" style="margin-top:.4rem">${B("play:"+i,c.now2)}<button class="second" id="moreRest">${c.more}</button>${i?B("done:"+(i-1),c.fin,"second"):""}</div>`},
+ install(){const c=t(),ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  return `<h1 tabindex="-1">${c.instT}</h1>|<div class="card"><ol style="padding-left:1.6rem">${(ios?c.instI:c.instA).map(x=>`<li>${x}</li>`).join("")}</ol></div><p style="margin-top:1rem">${c.instP}</p>`},
+ report(){const c=t(),f=store.get("feel",{});let h="";for(let k=0;k<14;k++){const d=ago(k),x=f[key(d)],n=countOn(d);h+=`<li><span>${c.days[d.getDay()]} ${num(d.getDate())}/${num(d.getMonth()+1)}</span><span>${x===undefined?"":face(x)}</span><span>${x===undefined?"":c.feel[x]}${x!==undefined&&n?"<br>":""}${n?c.exN(num(n)):x===undefined?c.none:""}</span></li>`}
+  return `<h1 tabindex="-1">${c.rep14}</h1><p>${c.repP}</p>|<button class="main" id="share">${c.share}</button><p id="shareMsg" role="status"></p><div class="card" style="margin-top:1rem"><ul class="log">${h}</ul></div>`},
  rest(){const c=t();return `<h1 tabindex="-1">${c.restT}</h1><p>${c.rest}</p><div class="stack">${B("relief",c.tRelief)}${B("help",c.tHelp,"danger")}</div>`},
- list(){const c=t(),d=doneToday();return `<h1 tabindex="-1">${c.pick}</h1><div class="stack">${c.ex.map((e,i)=>`<button class="tile" data-go="ex:${i}"><svg viewBox="-20 -24 40 44" aria-hidden="true">${flower(0,0,.85,d.includes(i))}</svg><span>${num(i+1)}. ${e.n}</span></button>`).join("")}</div>`},
+ list(){const c=t(),d=doneToday();return `<h1 tabindex="-1">${c.tEx}</h1>${reps()<5?`<p>${c.gentle}</p>`:""}|<button class="tile go" data-go="next:0" data-all="1">${icon("ex")}<span>${c.all}</span></button><p>${c.allP}</p><h2 style="margin-top:1.1rem">${c.one}</h2><div class="stack" style="margin-top:.5rem">${c.ex.map((e,i)=>`<button class="tile" data-go="ex:${i}"><svg viewBox="-20 -24 40 44" aria-hidden="true">${flower(0,0,.85,d.includes(i))}</svg><span>${num(i+1)}. ${e.n}</span></button>`).join("")}</div>`},
  ex(i){const c=t(),e=c.ex[i];return `<h1 tabindex="-1">${e.n}</h1>${stage()}<p>${e.d}</p><div class="stack">${B("play:"+i,c.begin)}${CAM.includes(i)?B("cam:"+i,c.camT,"second"):""}${voice()?`<button class="second" data-say="${esc(e.n+". "+e.d)}">${c.listen}</button>`:""}</div>`},
  cam(i){const c=t();return `<h1 tabindex="-1">${c.camT}</h1><div class="card" style="margin-top:.8rem">${list(c.camHow)}</div><p style="margin-top:1rem"><b>${c.camPriv}</b></p><p>${c.camLimit}</p><p id="camMsg" role="status"></p><div class="stack"><button class="main" id="camGo">${c.camOn}</button>${B("play:"+i,c.camNo,"second")}</div>`},
  play(i){const c=t();return `<h1 tabindex="-1">${c.ex[i].n}</h1>${stage(cam.on?`<div class="camview" id="cv"></div>`:"")}${cam.on?`<div class="tip" id="tip" role="status">${c.camLoad}</div>`:""}<div class="count"><div><div class="cue" id="cue" role="status">${c.get}</div><div class="soft" id="rep"></div></div><b id="n" aria-hidden="true"></b></div><div class="stack" style="margin-top:0"><button class="danger" data-go="stop">${c.stop}</button><button class="second" id="pause">${c.pause}</button></div>`},
@@ -264,20 +297,28 @@ const S={
  relief(){const c=t();return `<h1 tabindex="-1">${c.reliefT}</h1><div class="stack">${c.relief.map(([h,p])=>`<div class="card"><h2>${h}</h2><p>${p}</p></div>`).join("")}<div class="card warn">${c.skin}</div></div>`},
  feel(){const c=t(),f=store.get("feel",{}),v=f[key()];let h=`<h1 tabindex="-1">${c.feelQ}</h1><div class="row" style="margin-top:1rem">${c.feel.map((x,i)=>`<button class="face" data-feel="${i}" aria-pressed="${v===i}">${face(i)}${x}</button>`).join("")}</div>`;
   if(v!==undefined){let w="";for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const x=f[key(d)];w+=`<div>${x===undefined?"<i></i>":face(x)}${c.days[d.getDay()]}</div>`}
-   h+=`<div class="card" style="margin-top:1.1rem" role="status"><b>${v<1.5?c.fgood:v===2?c.fmid:c.fbad}</b><p class="soft">${c.saved}</p><div class="week">${w}</div></div>`;if(v===3)h+=`<div class="stack">${B("help",c.tHelp,"danger")}</div>`}
+   h+=`<div class="card" style="margin-top:1.1rem" role="status"><b>${v<1.5?c.fgood:v===2?c.fmid:c.fbad}</b><p class="soft">${c.saved}</p><div class="week">${w}</div></div>`;h+=`<div class="stack">${v===3?B("help",c.tHelp,"danger"):""}${B("report",c.rep14,"second")}</div>`}
   return h},
  help(){const c=t();return `<h1 tabindex="-1">${c.tHelp}</h1><div class="stack">${calls()}<div class="card warn"><h2>${c.now}</h2>${list(c.red)}</div><div class="card"><h2>${c.soon}</h2>${list(c.amber)}</div></div>`},
- settings(){const c=t(),n=store.get("nums",{});return `<h1 tabindex="-1">${c.settings}</h1><form class="stack" id="nums"><label>${c.fn}<input name="fn" autocomplete="off" maxlength="30" value="${esc(n.fn||"")}"></label><label>${c.fp}<input name="fp" type="tel" autocomplete="off" value="${esc(n.fp||"")}"></label><label>${c.ep}<input name="ep" type="tel" autocomplete="off" value="${esc(n.ep||"")}"></label><button class="main">${c.save}</button><p class="soft" role="status" id="kept">${c.kept}</p></form>`}
+ settings(){const c=t(),n=store.get("nums",{});return `<h1 tabindex="-1">${c.settings}</h1>|<div class="stack" style="margin-top:0"><button class="second" id="snd" aria-pressed="${store.get("snd",true)}">${store.get("snd",true)?c.sndOn:c.sndOff}</button><p class="soft" style="margin:0">${c.sndP}</p>${B("report",c.rep14,"second")}</div><h2 style="margin-top:1.4rem">${c.nums}</h2><form class="stack" id="nums"><label>${c.fn}<input name="fn" autocomplete="off" maxlength="30" value="${esc(n.fn||"")}"></label><label>${c.fp}<input name="fp" type="tel" autocomplete="off" value="${esc(n.fp||"")}"></label><label>${c.ep}<input name="ep" type="tel" autocomplete="off" value="${esc(n.ep||"")}"></label><button class="main">${c.save}</button><p class="soft" role="status" id="kept">${c.kept}</p></form>`}
 };
-const PARENT={list:"home",ex:"list",cam:"list",play:"list",stop:"list",done:"list"};
+const PARENT={list:"home",next:"list",ex:"list",cam:"list",play:"list",stop:"list",done:"list"};
 function render(focus){clearInterval(timer);timer=null;hush();if(lock){lock.release().catch(()=>{});lock=null}
  const [v,i]=view;if(v!=="play")camStop();document.documentElement.lang=lang;
- app.innerHTML=`<div class="bar">${v==="home"?"<span></span>":`<button class="small" data-go="${PARENT[v]||"home"}">‹ ${t().back}</button>`}<button class="small" id="lang" lang="${lang==="my"?"en":"my"}">${t().other}</button></div>`+S[v](i);
+ document.body.dataset.s=v;if(!["next","play","done"].includes(v))routine=false;clearInterval(rest);
+ let html=S[v](i);const cut=html.indexOf("|"),e=html.indexOf("</h1>")+5,at=cut>=0?cut:e;
+ app.innerHTML=`<header class="head"><div class="bar">${v==="home"?"<span></span>":`<button class="small" data-go="${PARENT[v]||"home"}">‹ ${t().back}</button>`}<button class="small" id="lang" lang="${lang==="my"?"en":"my"}">${t().other}</button></div>${html.slice(0,at)}</header>`+html.slice(cut>=0?at+1:at);
  if(focus){scrollTo(0,0);const h=app.querySelector("h1");h&&h.focus({preventScroll:true})}
- if(v==="play")run(i);if(v==="ex")demo(i)}
+ if(v==="play")run(i);if(v==="ex"||v==="next")demo(i);if(v==="next")restCount(i)}
+function restCount(i){let n=i?20:12;const el=document.getElementById("left"),show=()=>el.textContent=num(n);show();
+ document.getElementById("moreRest").onclick=()=>{n+=30;show()};
+ rest=setInterval(()=>{if(document.hidden)return;if(--n<=0)go("play:"+i);else show()},1000)}
+async function shareLog(){const c=t(),f=store.get("feel",{}),L=["အန်းမား · "+c.rep14];for(let k=0;k<14;k++){const d=ago(k),x=f[key(d)],n=countOn(d);if(x!==undefined||n)L.push(`${d.getDate()}/${d.getMonth()+1}: ${[x!==undefined?c.feel[x]:"",n?c.exN(num(n)):""].filter(Boolean).join(", ")}`)}
+ const text=L.join("\n"),m=document.getElementById("shareMsg");
+ try{if(navigator.share){await navigator.share({text});return}await navigator.clipboard.writeText(text);m.textContent=c.copied}catch(e){if(e.name!=="AbortError")m.textContent=c.noShare}}
 function go(s){const [v,i]=s.split(":");view=[v,i===undefined?undefined:+i];render(true)}
 
-function run(i){const c=t(),e=c.ex[i],p=PLAN[i],steps=[{q0:0,q1:0,s:cam.on?8:3,cue:c.get,ph:"get",side:0}];
+function run(i){const c=t(),e=c.ex[i],p={...PLAN[i],r:Math.min(PLAN[i].r,reps())},steps=[{q0:0,q1:0,s:cam.on?8:3,cue:c.get,ph:"get",side:0}];
  for(let s=0;s<(p.s?2:1);s++){if(s)steps.push({q0:0,q1:0,s:4,cue:c.side[1],r:"",ph:"get",side:1});
   for(let r=1;r<=p.r;r++){const x={side:s,r:c.rep(num(r),num(p.r))+(p.s?" · "+c.side[s]:"")};
    steps.push({...x,q0:0,q1:1,s:p.m,cue:e.go,ph:"go"},{...x,q0:1,q1:1,s:p.h,cue:e.hold,ph:"hold"},{...x,q0:1,q1:0,s:p.m,cue:e.bk,ph:"bk"})}}
@@ -290,14 +331,18 @@ function run(i){const c=t(),e=c.ex[i],p=PLAN[i],steps=[{q0:0,q1:0,s:cam.on?8:3,c
  navigator.wakeLock&&navigator.wakeLock.request("screen").then(l=>{if(timer)lock=l;else l.release()}).catch(()=>{});
  $("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?t().cont:t().pause;last=performance.now()};
  timer=setInterval(()=>{const n=performance.now(),dt=(n-last)/1000;last=n;if(paused||document.hidden)return;el+=Math.min(dt,.5);
-  if(el>=steps[k].s){el=0;k++;if(k>=steps.length){const d=store.get("done",{}),a=d[key()]||[];if(!a.includes(i))a.push(i);store.set("done",{[key()]:a});good[1]=total;go("done:"+i);return}}
-  const s=steps[k];if(shown!==k){shown=k;if(s.ph==="go")hit=false;$("cue").textContent=s.cue;$("rep").textContent=s.r||"";if(voice())say(s.cue)}
+  if(el>=steps[k].s){el=0;k++;if(k>=steps.length){const d=store.get("done",{}),a=d[key()]||[];if(!a.includes(i))a.push(i);store.set("done",{[key()]:a});const h=store.get("days",{});h[key()]=a.length;store.set("days",h);good[1]=total;ding();go(routine&&i<4?"next:"+(i+1):"done:"+i);return}}
+  const s=steps[k];if(shown!==k){shown=k;if(s.ph==="go")hit=false;SOUND[s.ph]&&SOUND[s.ph]();$("cue").textContent=s.cue;$("rep").textContent=s.r||"";if(voice())say(s.cue)}
   $("n").textContent=num(Math.ceil(s.s-el));let q=calm?1:ease(el/s.s);drawFig($("fig"),i,s.q0+(s.q1-s.q0)*q,s.side);
-  if(useCam&&cam.on){look();if(cam.fresh){cam.fresh=false;dots();const n=judge(i,measure(cam.lm,cam.video.videoWidth,cam.video.videoHeight),s.ph,el/s.s,st);tip(n);if(n==="good"&&same>=2&&!hit){hit=true;good[0]++}}}},50)}
+  if(useCam&&cam.on){look();if(cam.fresh){cam.fresh=false;dots();const n=judge(i,measure(cam.lm,cam.video.videoWidth,cam.video.videoHeight),s.ph,el/s.s,st);tip(n);if(n==="good"&&same>=2&&!hit){hit=true;good[0]++}}}},33)}
 
-app.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;
+app.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;wake();
+ if(b.dataset.reps)store.set("reps",{[key()]:+b.dataset.reps});if(b.dataset.all)routine=true;
  if(b.id==="lang"){lang=lang==="my"?"en":"my";store.set("lang",lang);if(view[0]==="play")view=["ex",view[1]];render()}
- else if(b.id==="camGo"){const m=document.getElementById("camMsg"),i=view[1];b.disabled=true;m.textContent=t().camLoad;ding();
+ else if(b.id==="snd"){store.set("snd",!store.get("snd",true));render();ding()}
+ else if(b.id==="inst"){if(offer){offer.prompt();offer=null}else go("install")}
+ else if(b.id==="share")shareLog();
+ else if(b.id==="camGo"){const m=document.getElementById("camMsg"),i=view[1];b.disabled=true;m.textContent=t().camLoad;
   camStart().then(()=>{if(view[0]==="cam")go("play:"+i);else camStop()}).catch(()=>{camStop();const n=document.getElementById("camMsg");if(n){n.textContent=t().camErr;document.getElementById("camGo").disabled=false}})}
  else if(b.dataset.go)go(b.dataset.go);
  else if(b.dataset.say)say(b.dataset.say);
