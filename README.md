@@ -23,6 +23,7 @@ Tests: `node test/coach.test.js` plays right and wrong movements to the checker.
 
 - Judged right or wrong: straighten knee, lift knee, stand up, leg to the side (phone behind her)
 - Counted only: heel raises. Posture only: sit tall. Not checked: ankle, breathing
+- It notices most, not all, drops onto the chair
 - It cannot tell reliably which leg is moving from the side. It does not judge pain, balance, safety or the shape of the back, and it does not detect falls
 - Tested with moving test figures, not yet with real people. The limits in `coach.js` may need tuning
 

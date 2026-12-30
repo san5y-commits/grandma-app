@@ -87,13 +87,13 @@ Coach.prototype.feed=function(m,t){const X=this.X,b=this.b,out={event:null,say:n
  if(this.ex===5&&this.state==="up"){this.rep.kneeMax=Math.max(this.rep.kneeMax||0,m.knee);this.rep.riseMax=Math.max(this.rep.riseMax||0,s)}
  if(this.state==="rest"){
   if(s>=X.up){this.upN=(this.upN||0)+1;if(this.upN>=2){this.state="up";this.rep={t0:t,peak:s,held:0,topT:t,bad:this.seen.tall&&this.seen.tall.n>=3?"tall":null}}}else this.upN=0;
- }else{const r=this.rep;if(s>r.peak){r.peak=s}if(s>=.72*r.peak){r.held+=dt;r.topT=t}
+ }else{const r=this.rep;if(s>r.peak){r.peak=s}if(s>=.72*r.peak){r.held+=dt;r.topT=t}if(this.rp!==undefined&&t>r.topT){const v=(this.rp-raw)/dt/X.good;if(v>(r.vmax||0))r.vmax=v}
   if(!r.top&&s>=(this.goal())){r.top=true;out.event="top"}
   if(s<=X.rest){this.dnN=(this.dnN||0)+1;if(this.dnN>=2){this.dnN=0;this.finish(t,out)}}else{this.dnN=0;
    if(this.state==="up"&&t-r.t0>this.hold+9){bad=bad||["lower","leg"];r.bad=r.bad||"lower"}
    else if(this.ex===5&&t-r.t0>4&&r.riseMax<X.good)bad=bad||["tallstand","leg"]}
  }
- out.n=this.n;out.right=this.right;out.state=this.state==="up"?(this.rep.held>=this.hold?"back":"hold"):"rest";out.held=this.rep?this.rep.held:0;
+ this.rp=raw;out.n=this.n;out.right=this.right;out.state=this.state==="up"?(this.rep.held>=this.hold?"back":"hold"):"rest";out.held=this.rep?this.rep.held:0;
  out.p=Math.max(0,Math.min(1,s/X.good));
  if(bad){out.say=bad[0];out.part=bad[1]}
  return out};
@@ -105,7 +105,8 @@ Coach.prototype.finish=function(t,out){const r=this.rep,X=this.X,dur=t-r.t0,low=
  if(why==="sit"){out.event="rep-not-counted";out.say="sit";out.part="trunk";this.faults.sit=(this.faults.sit||0)+1;return}
  if(!why&&r.peak<this.goal())why=this.ex===5?"tallstand":"more";
  if(!why&&this.ex===5&&(r.kneeMax||0)<150)why="tallstand";
- if(!why&&this.fps>=4&&low<(this.ex===5?.55:.45))why="slow";
+ /* dropping onto the chair shows best as top speed; other moves by how long lowering takes */
+ if(!why&&this.fps>=4&&(this.ex===5?(r.vmax||0)>4.2||low<.4:low<.45))why="slow";
  if(!why&&X.check==="full"&&r.held<Math.min(1,this.hold)*.6)why="holdmore";
  this.peaks.push(r.peak);this.n++;if(why)this.faults[why]=(this.faults[why]||0)+1;else this.right++;
  out.event="rep";out.ok=!why;out.say=why||"good";out.part=why?(why==="tall"||why==="tilt"?"trunk":"leg"):null};
