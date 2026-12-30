@@ -24,8 +24,12 @@ Tests: `node test/coach.test.js` plays right and wrong movements to the checker.
 - Judged right or wrong: straighten knee, lift knee, stand up, leg to the side (phone behind her)
 - Counted only: heel raises. Posture only: sit tall. Not checked: ankle, breathing
 - It notices most, not all, drops onto the chair
-- It cannot tell reliably which leg is moving from the side. It does not judge pain, balance, safety or the shape of the back, and it does not detect falls
+- She can sit half-turned and use either leg; it does not check which leg moves. If it cannot see her for 28 seconds, it carries on without checking
+- It does not judge pain, balance, safety or the shape of the back, and it does not detect falls
 - Tested with moving test figures, not yet with real people. The limits in `coach.js` may need tuning
+
+## Voice
+`voice/my.mp3` holds every spoken Burmese line and `voice/my.json` says where each starts and ends. Made with ElevenLabs (elevenlabs.io), voice "Su - Calm", for non-commercial use. Without these files the app uses sounds and text only.
 
 ## Colours
 One colour has one meaning, and labels or shapes always say the same thing:
