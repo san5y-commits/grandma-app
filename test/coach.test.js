@@ -53,4 +53,15 @@ T("FACING WRONG leans to the side",playF(2,t=>({foot:[0,.7*w(t)],k3:[95,95+60*w(
 T("FACING foot points at the lens",playF(2,t=>({foot:[0,.05*w(t)],k3:[95,95+55*w(t)]})),r=>r.n===0);
 T("FACING stand up, correct",playF(5,t=>({rise:.85*w(t),k3:[95+60*w(t),95+60*w(t)]})),r=>r.n>=4&&r.right>=4);
 T("FACING still",playF(2,t=>({})),r=>r.n===0&&!r.says.more);
+// back exercises, facing the phone. arm[s]: hand height over the shoulder in body lengths, shift: ribs to her left, tip: one shoulder up
+function backBody(o){const p=Array.from({length:33},()=>({x:.5,y:.5,z:0,visibility:.95})),put=(i,x,y)=>{p[i]={x:(x+rnd()*2)/W,y:(y+rnd()*2)/H,z:0,visibility:.95}},hy=330,sx=(o.shift||0)*U;
+ put(0,240+sx,hy-U-55);for(const s of[0,1]){const q=s?-1:1,a=o.arm?o.arm[s]:-.8;put(11+s,240+q*65+sx,hy-U-q*(o.tip||0)*65);put(13+s,240+q*90+sx,hy-U-a*U/2);put(15+s,240+q*70+sx,hy-U-a*U);put(23+s,240+q*35,hy);put(25+s,240+q*42,365);put(27+s,240+q*42,515);put(29+s,240+q*42,525);put(31+s,240+q*45,535)}return K.measure(p,W,H)}
+function playB(ex,f,dir){const c=new K.Calib(ex);let t=0,b=null;for(;t<6&&!b;t+=.1){const r=c.feed(backBody(f(0)),t,120);if(r.base)b=r.base}const k=new K.Coach(ex,b,{hold:1,dir}),says={};for(let u=0;u<36;u+=.1){const r=k.feed(backBody(f(u)),t+u);if(r.say)says[r.say]=(says[r.say]||0)+1}return {n:k.n,right:k.right,says}}
+T("arms up, correct",playB(10,t=>({arm:[-.8+1.7*w(t),-.8+1.7*w(t)]})),r=>r.n>=4&&r.right>=4);
+T("WRONG arms up with one arm only",playB(10,t=>({arm:[-.8+1.7*w(t),-.8]})),r=>r.right===0);
+T("WRONG arms uneven",playB(10,t=>({arm:[-.8+1.9*w(t),-.8+1.2*w(t)]})),r=>r.right===0&&r.says.both);
+T("side shift to her left, correct",playB(13,t=>({shift:.2*w(t)}),1),r=>r.n>=4&&r.right>=4);
+T("side shift to her right, correct",playB(13,t=>({shift:-.2*w(t)}),-1),r=>r.n>=4&&r.right>=4);
+T("WRONG side shift to the other side",playB(13,t=>({shift:-.2*w(t)}),1),r=>r.n===0&&r.says.otherway);
+T("WRONG side shift by tipping the shoulders",playB(13,t=>({shift:.2*w(t),tip:.35*w(t)}),1),r=>r.right===0&&r.says.level);
 console.log(fails?fails+" FAILED":"all passed");process.exit(fails?1:0);

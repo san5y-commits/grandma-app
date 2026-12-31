@@ -17,6 +17,14 @@ All text is in `index.html`, under `WORDS`. `en` is English and `my` is Burmese.
 ## Animations
 `blender/render.py` makes every frame. Run `python3 blender/render.py frames`, then `python3 blender/pack.py frames anim`.
 
+## Curved back (scoliosis)
+- The family picks which side her spine **bulges** to, seen from behind (pictures: left, right, S-shape, do not know).
+- Five exercises are the same on both sides and suit any curve: breathe into the ribs, sit tall, shoulder blades back, both arms up, gentle tummy hold.
+- One exercise is one-sided: the **side shift**, a glide *away* from the bulge. It opens only when the family confirms that a doctor or physiotherapist told them the side and allows side exercises. An S-shape never opens it.
+- It does not claim to straighten the curve. The NHS says back exercises are unlikely to improve the curve but may help with pain. The side shift comes from the Mehta method (Berdishevsky and others, 2016, doi 10.1186/s13013-016-0076-9); its studies are mostly in younger people, not in people aged 70.
+- The camera checks "both arms up" and "side shift", and says so if she glides the wrong way.
+- **For family** can enter the list her own physiotherapist chose, and add a daily reminder to the phone calendar.
+
 ## Camera check
 `coach.js` holds the rules. Google MediaPipe Pose Landmarker 1.5.0 (Apache-2.0, free, all files in `pose/`) finds 33 body points. It starts with the "full" model on the graphics chip and steps down to the "lite" model or the processor by itself on a slow phone.
 
@@ -25,7 +33,7 @@ All text is in `index.html`, under `WORDS`. `en` is English and `my` is Burmese.
 - **Try the camera** on the home screen shows whether head, knees, feet and light are fine.
 - Everything runs in the phone's browser. Video is never saved or sent, and the page's security rule only lets it talk to its own site, which also blocks the usage log inside Google's library.
 
-Tested with 3D figure films (facing, half-turned, side-on) and stand-ups in three public videos of real people, **not yet with an older person at home**. Known weak spots: half-turned, a half-height knee straightening is sometimes marked right; facing the phone it cannot see leaning back. Heel raises are only counted; ankle and breathing are not checked. It does not judge pain, balance, safety or the shape of the back, and it does not detect falls. If it cannot see her for 40 seconds, it carries on without checking. Limits are starting values, not medical ones.
+Tested with 3D figure films (facing, half-turned, side-on) and stand-ups in three public videos of real people, **not yet with an older person at home**. Known weak spots: facing the phone it cannot see leaning back; arms raised only part way can be accepted after a few tries, because stiff shoulders are allowed. Heel raises are only counted; ankle and breathing are not checked. It does not judge pain, balance, safety or the shape of the back, and it does not detect falls. If it cannot see her or see progress for about a minute, it carries on without checking. Limits are starting values, not medical ones.
 
 `node test/coach.test.js` plays right and wrong movements to the rules.
 
@@ -42,7 +50,7 @@ Phone numbers and pain records stay on the phone. Never write them in this code.
 
 ## Health information
 General advice only. A doctor or physiotherapist should check the exercises for the person using them.
-The app has no exercises to correct scoliosis, because those must be planned for each person.
+The app does not correct scoliosis. Exercises for one side must be planned by a professional; see "Curved back" above.
 The exercise counts were chosen to be low; they are not a prescription.
 
 Based on:

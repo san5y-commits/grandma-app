@@ -77,6 +77,10 @@ def pose(ex,q,side):
     if ex==0: br=q; hands='belly'
     if ex in(1,2,4): hands='seat'
     if ex==6: lean=D(11)*(1-q)-D(1)*q
+    if ex==9: hands='squeeze'
+    if ex==10: hands='up'
+    if ex==11: br=q; hands='ribs'
+    if ex==12: hands='tummy'
     if ex in(7,8): hip=V((.33+(.012*q if ex==7 else 0),0,.92+(.075*q if ex==7 else 0))); lean=D(4); hands='counter'
     if ex==5:
         hip=V((.0+.36*sm(q,.12,.8),0,.535+.385*sm(q,.32,1))); lean=D(1+36*math.sin(math.pi*sm(q,0,1)**.75))
@@ -100,8 +104,10 @@ def pose(ex,q,side):
             if on and WR=='foot': a,b=0,D(50)*q
             K=H+V((math.cos(a)*TH,s*.012,math.sin(a)*TH)); A=K+V((math.sin(b)*SH,0,-math.cos(b)*SH))
         legs[s]=(H,K,A,ft,on and ex in(1,2,4,8) or ex in(3,7))
+
     up=V((math.sin(lean),0,math.cos(lean))); fw=V((up.z,0,-up.x))
-    chest=hip+up*.33+fw*(.012+.02*br); neck=hip+up*(.475+.012*br)+(fw*.05*(1-q) if ex==6 else V((0,0,0))); head=neck+up*.155+fw*(.03+(.035*(1-q) if ex==6 else 0))
+    SX=V((0,act*.105*q,0)) if ex==13 else V((0,0,0))   # side shift: ribs glide sideways, shoulders stay level
+    chest=hip+up*.33+SX+fw*(.012+.02*br); neck=hip+up*(.475+.012*br)+SX+(fw*.05*(1-q) if ex==6 else V((0,0,0))); head=neck+up*.155+fw*(.03+(.035*(1-q) if ex==6 else 0))
     if ex==5: head+=V((-.02*math.sin(lean),0,.0))
     # clothes
     bl=[(hip+up*.03+V((0,y,0)),.108,chest+V((0,y*1.1,0)),.106+.014*br) for y in(-.055,.055)]
@@ -116,6 +122,10 @@ def pose(ex,q,side):
         blob([(A-n*.045-f*.03,.045,A-n*.052+f*.13,.04),(A-n*.052+f*.05+V((0,-.012,0)),.042,A-n*.052+f*.13+V((0,.012,0)),.04)],'active' if on else 'shoe',.009,6)
         sh=neck+V((0,s*.165,0))-up*.055+V((0,0,.012*br))
         if hands=='belly': W=hip+up*.17+fw*(.15+.03*br)+V((0,s*.055,0)); pole=(-.3,s,-.5)
+        elif hands=='squeeze': W=neck-up*.24+fw*(.27-.13*q)+V((0,s*(.2+.13*q),0)); pole=(-1,s*(.35+.25*q),-.55)
+        elif hands=='up': t=sm(q); W=H+(K-H)*.62+V((0,s*.012,.098)); W=W.lerp(neck+up*.1+fw*.42+V((0,s*.2,0)),min(1,t*2)).lerp(neck+up*.46+fw*.09+V((0,s*.17,0)),max(0,t*2-1)); pole=(.3,s*1,-.4)
+        elif hands=='ribs': W=hip+up*.25+fw*.07+V((0,s*(.165+.018*br),0)); pole=(-.5,s*1,-.15)
+        elif hands=='tummy': W=hip+up*.1+fw*(.165-.02*q)+V((0,s*.05,0)); pole=(-.3,s,-.5)
         elif hands=='seat': W=V((.03,s*.262,.475)); pole=(-1,s*.5,0)
         elif hands=='counter': W=V((.66,s*.17,.905)); pole=(-.5,s*.6,-.6)
         else: W=H+(K-H)*.62+V((0,s*.012,.098)); pole=(-.5,s*.7,-.3)
@@ -124,12 +134,19 @@ def pose(ex,q,side):
         E,W=ik(sh,W,.265,.245,pole)
         hd=(W-E).normalized()
         if hands=='seat': hd=V((.35,0,-.9)).normalized()
-        elif hands=='belly': hd=V((.05,-s,.0)).normalized()
+        elif hands=='squeeze': hd=(fw*.8+up*.6).normalized()
+        elif hands=='up': hd=(up*sm(q)+fw*(1-sm(q))).normalized()
+        elif hands=='ribs': hd=V((.8,-s*.5,.1)).normalized()
+        elif hands in('belly','tummy'): hd=V((.05,-s,.0)).normalized()
         else: hd=V((.95,-s*.1,-.2)).normalized()
         if hands=='counter': hd=V((1,0,-.05)).normalized()
         if ex==5: hd=hd.lerp(V((1,0,-.05)),q).normalized()
+        if ex in(9,10): blob([(sh.lerp(E,.25),.062,sh.lerp(E,.95),.054)],'active',.009,6)
         bl+=[(sh,.058,sh.lerp(E,.92),.05)]
         blob([(sh.lerp(E,.85),.036,E,.036),(E,.036,W,.028),(W,.028,W+hd*.06,.03),(W+hd*.02,.024,W+hd*.05+V((0,-s*.03,.015)),.014)],'skin',.007,5)
+    if ex==11:
+        for y in(-1,1): blob([(hip+up*.2+V((0,y*(.075+.012*br),0)),.103+.012*br,hip+up*.3+V((0,y*(.075+.012*br),0)),.103+.012*br)],'active',.009,8)
+    if ex==12: blob([(hip+up*.07+fw*(.03-.012*q)+V((0,-.045,0)),.116,hip+up*.07+fw*(.03-.012*q)+V((0,.045,0)),.116)],'active',.009,8)
     blob(pt,'pants'); blob(bl,'blouse',.011,16); blob(sk,'skin',.009,4)
     # head
     r=lean*.35+{6:D(12)*(1-q),7:D(3),8:D(3),1:D(7),2:D(3)+D(7)*q,4:D(3)+D(6)*q,3:D(4)+D(6)*q,0:-D(4)*q}.get(ex,0)
@@ -155,14 +172,16 @@ def glasses(hp,r):
         for i in range(n): ball(a.lerp(b,i/(n-1))+V((0,s*.006*math.sin(math.pi*i/(n-1)),0)),.0026,'frame')
     for i in range(7): ball(hp(.107,-.012+.004*i,.02),.0026,'frame')
 M['blush']=mat('blush','cf8468',.7)
-SEQ=[(0,'R'),(1,'R'),(1,'L'),(2,'R'),(2,'L'),(3,'R'),(4,'R'),(4,'L'),(5,'R'),(6,'R'),(7,'R'),(8,'R'),(8,'L')]
-if os.environ.get('ONLY'): SEQ=[x for x in SEQ if str(x[0]) in os.environ['ONLY']]
+SEQ=[(0,'R'),(1,'R'),(1,'L'),(2,'R'),(2,'L'),(3,'R'),(4,'R'),(4,'L'),(5,'R'),(6,'R'),(7,'R'),(8,'R'),(8,'L'),(9,'R'),(10,'R'),(11,'R'),(12,'R'),(13,'R'),(13,'L')]
+if os.environ.get('ONLY'): SEQ=[x for x in SEQ if str(x[0]) in (os.environ['ONLY'].split(',') if ',' in os.environ['ONLY'] else list(os.environ['ONLY']))]
 os.makedirs(OUT,exist_ok=True)
 for ex,side in SEQ:
     for o in TABLE: o.hide_render=ex not in(5,7,8)
-    BACK.hide_render=ex!=8; REAR.hide_render=ex!=8
+    BACK.hide_render=ex not in(8,13); BACK.location.x=-3 if ex==13 else 1.27; BACK.rotation_euler.y=math.pi/2 if ex==13 else -math.pi/2; REAR.hide_render=ex!=8
     for o in CHAIR: o.hide_render=ex==7 or ex==8
     if ex in(5,7): look((.95,-4.35,1.3),(.36,0,.8),64)
+    elif ex==13: look((4.05,-.7,1.2),(.2,0,.68),70)
+    elif ex==10: look((2.75,-3.6,1.45),(.24,0,.84),62)
     elif ex==8: look((-3.6,-1.9,1.45),(.4,.02,.8),64)
     else: look((2.35,-3.1,1.3),(.24,0,.655),70)
     if os.environ.get('VIEW')=='side' and ex!=8: look((.45,-5.4,1.0),(.36,0,.8),64)
