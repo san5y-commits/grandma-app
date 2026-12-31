@@ -9,8 +9,15 @@ function body(o){const p=Array.from({length:33},()=>({x:.5,y:.5,z:0,visibility:.
   const back=Math.PI+(-th),a=back+kn*D*-1;const ax=kx+Math.cos(a)*-0+Math.cos(Math.PI-kn*D+0-th)*135,ay=ky+Math.sin(Math.PI-kn*D-th)*135;
   put(11+s,sx+(nearS?0:(o.turn||0)),sy,z);put(23+s,hx+dx,hy,z);put(25+s,kx,ky,z);put(27+s,ax,ay,z);const hl=(L.heel||0)*U;put(29+s,ax-12,ay+12-hl,z);put(31+s,ax+38,ay+14,z);if(s===0)put(0,sx+22,sy-60,0)}
  return p}
+// facing the phone: legs[s] = foot rise in body lengths, k3 = 3D knee angle
+function front(o){const p=Array.from({length:33},()=>({x:.5,y:.5,z:0,visibility:.95})),w=Array.from({length:33},()=>({x:0,y:0,z:0}));const put=(i,x,y)=>{p[i]={x:(x+rnd()*3)/W,y:(y+rnd()*3)/H,z:0,visibility:.95}};
+ const hy=330-(o.rise||0)*U,tx=Math.sin((o.tilt||0)*D)*U;put(0,240+tx,hy-U-55);for(const s of[0,1]){const q=s?-1:1,k=(o.k3&&o.k3[s]||95)*D;put(11+s,240+q*65+tx,hy-U);put(23+s,240+q*35,hy);put(25+s,240+q*42,365);put(27+s,240+q*42,515-(o.foot?o.foot[s]:0)*U);put(29+s,240+q*42,525);put(31+s,240+q*45,535);
+  w[23+s]={x:0,y:0,z:0};w[25+s]={x:0,y:0,z:-.4};w[27+s]={x:0,y:.4*Math.sin(k),z:-.4+.4*Math.cos(k)}}
+ return {p,w}}
 const base={knee:92,thigh:0,lean:0,rise:0,far:{knee:92,thigh:0}};
 const wave=(t,up,hold,down,rest)=>{const T=up+hold+down+rest;t%=T;const e=x=>x*x*(3-2*x);return t<rest?0:t<rest+up?e((t-rest)/up):t<rest+up+hold?1:e(1-(t-rest-up-hold)/down)};
+function playF(ex,f,{fps=8,secs=36}={}){const c=new K.Calib(ex);let t=0,b=null;const M=o=>{const z=front(o);return K.measure(z.p,W,H,z.w)};for(;t<6&&!b;t+=1/fps){const r=c.feed(M(f(0)),t,120);if(r.base)b=r.base}if(!b)return {setup:c.feed(M(f(0)),t,120).say};
+ const k=new K.Coach(ex,b,{hold:1}),says={};for(let u=0;u<secs;u+=1/fps){const r=k.feed(M(f(u)),t+u);if(r.say)says[r.say]=(says[r.say]||0)+1}return {n:k.n,right:k.right,says}}
 function play(ex,f,{fps=8,secs=36,noise=1.5,drop=0,hold=1}={}){const c=new K.Calib(ex);let t=0,b=null;for(;t<6&&!b;t+=1/fps){const r=c.feed(K.measure(body({...base,...f(0),noise}),W,H),t,120);if(r.base)b=r.base}
  if(!b)return {setup:c.feed(K.measure(body({...base,...(f(0)||{}),noise}),W,H),t,120).say};
  const k=new K.Coach(ex,b,{hold});const says={};for(let u=0;u<secs;u+=1/fps){if(Math.random()<drop)continue;const o=f(u);const r=k.feed(o===null?null:K.measure(body({...base,...o,noise}),W,H),t+u);if(r.say)says[r.say]=(says[r.say]||0)+1}
@@ -32,7 +39,18 @@ T("still",play(2,t=>({})),r=>r.n===0);T("empty room",play(2,(()=>{let c=0;return
 T("knee lift, correct",play(4,t=>({thigh:20*w(t),knee:92+18*w(t)})),r=>r.n>=4&&r.right>=4);
 T("WRONG knee lift with foot only",play(4,t=>({knee:92+55*w(t),thigh:0})),r=>r.right===0&&r.says.foot);
 T("stand up, correct",play(5,t=>({rise:.85*w(t),thigh:-86*w(t),knee:92+82*w(t),lean:30*Math.sin(Math.PI*w(t))})),r=>r.n>=4&&r.right>=4);
-T("WRONG stands only half way",play(5,t=>({rise:.42*w(t),thigh:-35*w(t),knee:92+35*w(t),lean:30*w(t)})),r=>r.right===0);
+T("WRONG stands only half way",play(5,t=>({rise:.42*w(t),thigh:-35*w(t),knee:92+35*w(t),lean:30*w(t)})),r=>r.right===0&&r.says.tallstand);
 T("WRONG drops onto the chair",play(5,t=>{const x=wave(t,2,2,.35,1.5);return{rise:.85*x,thigh:-86*x,knee:92+82*x}},{fps:12}),r=>r.right===0&&r.says.slow);
 T("seated heel raise",play(3,t=>({heel:.14*w(t),far:{knee:92,thigh:0,heel:.14*w(t)}})),r=>r.n>=4);
+T("sit tall: coming up from a slouch is fine",play(6,t=>({lean:t<3?18:-2}),{secs:14}),r=>r.says.good&&!r.says.tall);
+T("WRONG sit tall: slumps forward",play(6,t=>({lean:t<3?0:20}),{secs:14}),r=>r.says.tall);
+T("FACING knee straighten, correct",playF(2,t=>({foot:[0,.7*w(t)],k3:[95+20*w(t),95+60*w(t)]})),r=>r.n>=4&&r.right>=4);
+T("FACING other leg",playF(2,t=>({foot:[.7*w(t),0],k3:[95+60*w(t),95+20*w(t)]})),r=>r.n>=4&&r.right>=4);
+T("FACING knee lift, correct",playF(4,t=>({foot:[.3*w(t),0],k3:[95-15*w(t),95]})),r=>r.n>=4&&r.right>=4);
+T("FACING WRONG knee lift with foot only",playF(4,t=>({foot:[.4*w(t),0],k3:[95+58*w(t),95]})),r=>r.right===0&&r.says.foot);
+T("FACING WRONG small movement",playF(2,t=>({foot:[0,.22*w(t)],k3:[95,95+25*w(t)]}),{secs:22}),r=>r.right===0&&r.says.more);
+T("FACING WRONG leans to the side",playF(2,t=>({foot:[0,.7*w(t)],k3:[95,95+60*w(t)],tilt:22*w(t)})),r=>r.right===0&&r.says.tall);
+T("FACING foot points at the lens",playF(2,t=>({foot:[0,.05*w(t)],k3:[95,95+55*w(t)]})),r=>r.n===0);
+T("FACING stand up, correct",playF(5,t=>({rise:.85*w(t),k3:[95+60*w(t),95+60*w(t)]})),r=>r.n>=4&&r.right>=4);
+T("FACING still",playF(2,t=>({})),r=>r.n===0&&!r.says.more);
 console.log(fails?fails+" FAILED":"all passed");process.exit(fails?1:0);

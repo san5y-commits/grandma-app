@@ -2,7 +2,7 @@
 python3 render.py OUT_DIR [test]      frames go from start pose (q=0) to end pose (q=1)."""
 import bpy, sys, os, math
 from mathutils import Vector as V
-OUT=sys.argv[1]; TEST=len(sys.argv)>2; N=int(os.environ.get('N',30))   # VIEW=side and WRONG=lean|foot|half make films for testing the camera checker
+OUT=sys.argv[1]; TEST=len(sys.argv)>2; N=int(os.environ.get('N',30))   # VIEW=side|turn|front|low and WRONG=lean|foot|half make films for testing the camera checker
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S=bpy.context.scene
 S.render.engine='CYCLES'; S.cycles.device='CPU'; S.cycles.samples=10; S.cycles.use_denoising=True
@@ -166,6 +166,10 @@ for ex,side in SEQ:
     elif ex==8: look((-3.6,-1.9,1.45),(.4,.02,.8),64)
     else: look((2.35,-3.1,1.3),(.24,0,.655),70)
     if os.environ.get('VIEW')=='side' and ex!=8: look((.45,-5.4,1.0),(.36,0,.8),64)
+    VW={'turn':((3.9,-3.6,1.0),(.3,0,.8)),'front':((5.6,-.5,1.0),(.3,0,.8)),'low':((5.5,-.8,.35),(.3,0,.75))}.get(os.environ.get('VIEW'))   # facing the phone
+    if VW:
+        look(*VW,64)
+        for o in TABLE: o.hide_render=True
     for i in([0,15,29] if ex==5 else [29]) if TEST else range(N):
         f=f"{OUT}/{ex}{side}-{i:02d}.png"
         if os.path.exists(f) and not TEST: continue
