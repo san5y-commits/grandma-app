@@ -25,7 +25,7 @@ All text is in `index.html`, under `WORDS`. `en` is English and `my` is Burmese.
 - **Try the camera** on the home screen shows whether head, knees, feet and light are fine.
 - Everything runs in the phone's browser. Video is never saved or sent, and the page's security rule only lets it talk to its own site, which also blocks the usage log inside Google's library.
 
-Tested with 3D figure films (facing, half-turned, side-on) and stand-ups in three public videos of real people, **not yet with an older person at home**. Known weak spots: half-turned, a half-height knee straightening is sometimes marked right; facing the phone it cannot see leaning back. Heel raises are only counted. Limits are starting values, not medical ones.
+Tested with 3D figure films (facing, half-turned, side-on) and stand-ups in three public videos of real people, **not yet with an older person at home**. Known weak spots: half-turned, a half-height knee straightening is sometimes marked right; facing the phone it cannot see leaning back. Heel raises are only counted; ankle and breathing are not checked. It does not judge pain, balance, safety or the shape of the back, and it does not detect falls. If it cannot see her for 40 seconds, it carries on without checking. Limits are starting values, not medical ones.
 
 `node test/coach.test.js` plays right and wrong movements to the rules.
 
