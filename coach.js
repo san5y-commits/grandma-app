@@ -26,7 +26,7 @@ const EX={
  /* both arms up: the lower arm counts */
  10:{view:"side",any:1,sit:1,check:"full",up:.6,rest:.25,good:1.1,sig:(m,b)=>Math.min(m.armL-b.armL,m.armR-b.armR)},
  /* side shift: ribs glide over still hips, away from the side the spine bulges to. dir: 1 = to her left, -1 = to her right */
- 13:{view:"front",any:1,sit:1,check:"full",up:.07,rest:.03,good:.12,sig:(m,b,dir)=>(m.shift-b.shift)*dir},
+ 13:{view:"front",any:1,sit:1,check:"full",up:.07,rest:.03,good:.12,sig:(m,b,dir)=>(m.shift-b.shift)*b.ax*dir},
  8:{view:"back",stand:1,check:"full",two:1,up:9,rest:4.5,good:11,sig:(m,b)=>Math.max(m.legL-b.legL,m.legR-b.legR)}
 };
 
@@ -41,7 +41,7 @@ function measure(lm,w,h,world){
  const sm=mid(S[0].sh,S[1].sh),hm=mid(S[0].hip,S[1].hip);
  const ok=p=>p.v>.35&&inside(p),top=ok(n.sh)&&ok(n.hip);
  const ax=Math.sign(S[0].sh.x-S[1].sh.x)||1,wr=o=>{const q=P(15+o),e=P(13+o);return q.v>.3||e.v>.3?(S[o].sh.y-(q.v>.3?q.y:e.y-U*.5))/U:null},aL=wr(0),aR=wr(1);
- return {near,U,nose,top,armL:aL===null?aR===null?0:aR:aL,armR:aR===null?aL===null?0:aL:aR,shift:(sm.x-hm.x)*ax/U,level:deg(Math.atan2((S[0].sh.y-S[1].sh.y)*1,Math.abs(S[0].sh.x-S[1].sh.x)||1)),feet:ok(n.knee)&&ok(n.ank),vis:top&&ok(n.knee)&&ok(n.ank),ankY:[S[0].ank.y,S[1].ank.y],shin:[S[0].ank.y-S[0].knee.y,S[1].ank.y-S[1].knee.y],k3:[k3(0),k3(1)],
+ return {near,U,nose,top,armL:aL===null?aR===null?0:aR:aL,armR:aR===null?aL===null?0:aL:aR,ax,shift:(sm.x-hm.x)/U,level:deg(Math.atan2((S[0].sh.y-S[1].sh.y)*1,Math.abs(S[0].sh.x-S[1].sh.x)||1)),feet:ok(n.knee)&&ok(n.ank),vis:top&&ok(n.knee)&&ok(n.ank),ankY:[S[0].ank.y,S[1].ank.y],shin:[S[0].ank.y-S[0].knee.y,S[1].ank.y-S[1].knee.y],k3:[k3(0),k3(1)],
   parts:[ok(n.sh)&&nose.v>.35,ok(n.hip)&&ok(n.knee),ok(n.ank)],
   gap:Math.abs(S[0].sh.x-S[1].sh.x)/U,tall:(n.ank.y-n.sh.y)/h,room:n.sh.y/U,
   lean:deg(Math.atan2((n.sh.x-n.hip.x)*dir,n.hip.y-n.sh.y)),tilt:deg(Math.atan2(sm.x-hm.x,hm.y-sm.y)),
@@ -59,7 +59,7 @@ function setupProblem(ex,m,luma){const X=EX[ex];
  if(!m.vis)return m.top||m.nose.v>.5?"feet":"see";   // her body is there but the feet are cut off
  if(m.tall<.16)return "near";
  if(X.view==="side"&&!X.any&&m.gap>.8)return "side";
- if(X.view==="front"&&m.gap<.62)return "front";
+ if(X.view==="front"&&(m.gap<.62||m.ax<0))return "front";
  if(X.view==="back"&&m.gap<.35)return "back";
  if(ex===5&&m.room<.7)return "far";                 // she needs room in the picture to stand up
  if(X.sit&&(m.gap>FRONT||X.view==="front"?m.k3[0]!==null&&Math.min(...m.k3)>140&&m.thighDrop>.72:m.knee>150&&m.thigh<-50))return "sit";
@@ -101,7 +101,8 @@ Coach.prototype.feed=function(m,t){const X=this.X,b=this.b,out={event:null,say:n
  if(this.ex===2&&!this.front)if(this.fault("thigh",(farMoves?m.farThigh-b.farThigh:m.thigh-b.thigh)>26,t,true))bad=bad||["thigh","leg"];
  if(this.ex===10&&this.fault("both",Math.abs(m.armL-m.armR-(b.armL-b.armR))>.45,t,true))bad=bad||["both","arm"];
  if(this.ex===13){if(this.fault("otherway",raw<-.075,t))bad=bad||["otherway","trunk"];
-  if(this.fault("level",Math.abs(m.level-b.level)>11,t,true))bad=bad||["level","trunk"]}
+  /* bending to the side is not a glide: the shoulders tip along with the lean */
+  const tip=Math.abs(m.level-b.level),bend=deg(Math.atan(Math.abs(raw)));if(this.fault("level",tip>11||(raw>.06&&tip>.6*bend),t,true))bad=bad||["level","trunk"]}
  if(this.ex===8){const k=m.legL-b.legL>m.legR-b.legR?m.kneeL:m.kneeR;if(this.state==="up"&&this.fault("straight",k<145,t,true))bad=bad||["straight","leg"]}
  if(this.ex===7&&this.state==="up"&&this.fault("straight",m.knee<145,t,true))bad=bad||["straight","leg"];
  if(this.ex===5&&this.state==="up"){this.rep.kneeMax=Math.max(this.rep.kneeMax||0,m.knee);this.rep.riseMax=Math.max(this.rep.riseMax||0,s)}
@@ -109,7 +110,7 @@ Coach.prototype.feed=function(m,t){const X=this.X,b=this.b,out={event:null,say:n
   if(s>=this.up){this.upN=(this.upN||0)+1;if(this.upN>=2){this.state="up";this.tryP=0;this.rep={leg:out.leg,t0:t,peak:s,held:0,topT:t,bad:this.seen.tall&&this.seen.tall.n>=3?"tall":null}}}else{this.upN=0;
    /* a small try that did not reach the counting line still gets an answer */
    if(s>(this.tryP||0)){this.tryP=s;if(s>(this.ex===5?.1:.4*this.up)&&!this.tryT)this.tryT=t}
-   if(this.tryP>=(this.ex===5?.2:.72*this.up)&&s<.45*this.tryP){if(t-this.tryT>.8&&!bad){out.event="try";out.say=this.ex===5?"tallstand":"more";out.part="leg"}this.tryP=0;this.tryT=0}else if(s<(this.ex===5?.05:.2*this.up)){this.tryP=0;this.tryT=0}
+   if(this.tryP>=(this.ex===5?.2:.72*this.up)&&s<.45*this.tryP){if(t-this.tryT>.8&&!bad){out.event="try";out.say=this.ex===5?"tallstand":"more";out.part=this.ex===10?"arm":this.ex===13?"trunk":"leg"}this.tryP=0;this.tryT=0}else if(s<(this.ex===5?.05:.2*this.up)){this.tryP=0;this.tryT=0}
    /* foot pointing straight at the lens: the knee opens in 3D but the picture hardly changes */
    if(this.front&&this.ex===2&&m.k3[0]!==null&&this.fault("side",Math.max(...m.k3)>138&&(this.sideT=(this.sideT||0)+dt)>2.5,t)){bad=bad||["side","leg"]}else if(m.k3[0]===null||Math.max(...m.k3)<120)this.sideT=0}
  }else{const r=this.rep;if(s>r.peak){r.peak=s;r.leg=X.view==="back"?(m.legL-b.legL>m.legR-b.legR?0:1):out.leg}if(s>=.72*r.peak){r.held+=dt;r.topT=t}if(this.rp!==undefined&&t>r.topT){const v=(this.rp-raw)/dt/X.good;if(v>(r.vmax||0))r.vmax=v}
@@ -122,7 +123,7 @@ Coach.prototype.feed=function(m,t){const X=this.X,b=this.b,out={event:null,say:n
  out.p=Math.max(0,Math.min(1,s/this.goal()));
  /* where her foot (or head) should get to, for the line drawn on her picture */
  if(this.ex===2||this.ex===4){const o=out.leg,g=this.goal();out.line={o,y:b.ankY[o]-(this.front?g*b.U:this.ex===2?b.shin[o]*(1-Math.cos(g/this.k*Math.PI/180)):.9*Math.sin(g/this.k*Math.PI/180)*b.U)}}
- else if(this.ex===10)out.line={arms:1,y:b.shY-(b.armL+b.armR)/2*b.U-this.goal()*b.U};else if(this.ex===13)out.arrow=this.dir;else if(this.ex===5)out.line={o:null,y:b.shY-this.goal()*b.U};
+ else if(this.ex===10)out.line={arms:1,y:b.shY-(b.armL+b.armR)/2*b.U-this.goal()*b.U};else if(this.ex===13)out.arrow=this.dir*b.ax;else if(this.ex===5)out.line={o:null,y:b.shY-this.goal()*b.U};
  if(bad){out.say=bad[0];out.part=bad[1]}
  return out};
 /* after a pause: forget a half-done repeat */

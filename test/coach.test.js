@@ -64,4 +64,8 @@ T("side shift to her left, correct",playB(13,t=>({shift:.2*w(t)}),1),r=>r.n>=4&&
 T("side shift to her right, correct",playB(13,t=>({shift:-.2*w(t)}),-1),r=>r.n>=4&&r.right>=4);
 T("WRONG side shift to the other side",playB(13,t=>({shift:-.2*w(t)}),1),r=>r.n===0&&r.says.otherway);
 T("WRONG side shift by tipping the shoulders",playB(13,t=>({shift:.2*w(t),tip:.35*w(t)}),1),r=>r.right===0&&r.says.level);
+for(const d of[7.5,9,10.5])T("WRONG side bend of "+d+" degrees is not a glide",playB(13,t=>({shift:Math.tan(d*D)*w(t),tip:Math.tan(d*D)*w(t)}),1),r=>r.right===0);
+/* the tracker mixes up left and right half-way: the side must stay as it was at the start */
+function swapB(dirMove){const k0=backBody({}),c=new K.Calib(13);let b=null,t=0;for(;t<6&&!b;t+=.1){const r=c.feed(backBody({}),t,120);if(r.base)b=r.base}const k=new K.Coach(13,b,{hold:1,dir:1});for(let u=0;u<36;u+=.1){const m=backBody({shift:dirMove*.2*w(u)});if(u>6)m.ax=-m.ax;k.feed(m,t+u)}return {n:k.n,right:k.right}}
+T("labels swap, correct side still right",swapB(1),r=>r.right>=4);T("labels swap, WRONG side still not right",swapB(-1),r=>r.right===0);
 console.log(fails?fails+" FAILED":"all passed");process.exit(fails?1:0);
